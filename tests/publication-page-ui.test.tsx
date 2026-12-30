@@ -66,6 +66,7 @@ const data: PublicationDetailResponse = {
   },
   assets: [],
   corrections: [],
+  moreUpdates: [],
 };
 
 describe("publication page presentation", () => {
@@ -213,5 +214,30 @@ describe("publication page presentation", () => {
     expect(html).toContain("我们命中注定呢");
     expect(html).toContain("图片来自原帖");
     expect(html).not.toContain("R2 仅缓存相同公开图片字节");
+  });
+
+  test("folds the original of a long article under each translated paragraph", async () => {
+    const long: PublicationDetailResponse = {
+      ...data,
+      document: {
+        ...data.document!,
+        publicText: `${"あ".repeat(200)}\n\n${"い".repeat(200)}`,
+        publicTranslation: "第一段\n\n第二段",
+      },
+      moreUpdates: [{ ...data.item, id: "feed-other", title: "另一条动态" }],
+    };
+    const router = createRouter({
+      routeTree: createRootRoute({ component: () => <PublicationPage data={long} /> }),
+      history: createMemoryHistory({ initialEntries: ["/"] }),
+    });
+    await router.load();
+    const html = renderToStaticMarkup(<RouterProvider router={router} />);
+
+    expect(html).toContain("对照原文 · 日语");
+    expect(html).toContain('aria-pressed="false"');
+    expect(html.match(/hidden=""/g)).toHaveLength(2);
+    expect(html.indexOf("第一段")).toBeLessThan(html.indexOf("ああ"));
+    expect(html.indexOf("ああ")).toBeLessThan(html.indexOf("第二段"));
+    expect(html).toContain("另一条动态");
   });
 });

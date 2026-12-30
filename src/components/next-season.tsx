@@ -3,8 +3,10 @@ import { ArrowRight } from "lucide-react";
 import type { SeasonPreview } from "@/domain";
 import { shortDate } from "@/lib/format";
 import { bangumiCoverUrl } from "@/lib/media-url";
+import { seasonVideo } from "@/lib/season-videos";
 import { textButton } from "@/lib/ui";
 import { CoverImage } from "./cover-image";
+import { SeasonVideoPanel } from "./season-video-panel";
 import { SectionHeading } from "./section-heading";
 
 export function NextSeason({
@@ -17,6 +19,8 @@ export function NextSeason({
   const byPremiere = [...anime].sort(
     (left, right) => Date.parse(left.premiereAt) - Date.parse(right.premiereAt),
   );
+
+  const video = seasonVideo(season);
 
   return (
     <section className="mt-10 md:mt-12">
@@ -52,6 +56,7 @@ export function NextSeason({
           </li>
         ))}
       </ul>
+      {video && <SeasonVideoPanel className="mt-6 md:mt-8" video={video} />}
     </section>
   );
 }

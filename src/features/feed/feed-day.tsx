@@ -1,4 +1,5 @@
 import type { FeedItem } from "@/domain";
+import { DateMark } from "@/components/date-mark";
 import {
   FeedMeta,
   FeedPreview,
@@ -8,8 +9,7 @@ import {
   FeedTitle,
 } from "@/components/feed-parts";
 import { relativeDay, type FeedDay as Day } from "@/lib/feed-days";
-import { clockTime, weekdayLabel } from "@/lib/format";
-import { calendarParts } from "@/lib/timezone";
+import { clockTime } from "@/lib/format";
 import { cn } from "@/lib/ui";
 
 function FeedRow({ item, timeZone }: { item: FeedItem; timeZone: string }) {
@@ -56,21 +56,15 @@ function FeedRow({ item, timeZone }: { item: FeedItem; timeZone: string }) {
 /** One date of the timeline. On wide screens the date stays beside its news while scrolling. */
 export function FeedDay({ day, timeZone, now }: { day: Day; timeZone: string; now: Date }) {
   const relative = relativeDay(day, timeZone, now);
-  const showYear = day.year !== calendarParts(now, timeZone).year;
 
   return (
     <section className="pb-6 md:pb-8 lg:grid lg:grid-cols-[88px_minmax(0,1fr)] lg:gap-x-8">
-      <h2 className="mb-4 flex items-baseline gap-2.5 lg:sticky lg:top-24 lg:mb-0 lg:block lg:self-start">
-        <span className="text-[28px] leading-none font-semibold tracking-[-0.03em] tabular-nums lg:block lg:text-[44px]">
-          {day.day}
-        </span>
-        <span className="text-xs font-normal text-muted lg:mt-2.5 lg:block">
-          {showYear && `${day.year}年`}
-          {day.month}月 · {weekdayLabel(day.weekday)}
-        </span>
-        {relative && (
-          <span className="text-xs font-semibold text-accent lg:mt-1 lg:block">{relative}</span>
-        )}
+      <h2 className="mb-4 lg:sticky lg:top-24 lg:mb-0 lg:self-start">
+        <DateMark date={new Date(day.items[0]!.publishedAt)} timeZone={timeZone} now={now}>
+          {relative && (
+            <span className="text-xs font-semibold text-accent lg:mt-1 lg:block">{relative}</span>
+          )}
+        </DateMark>
       </h2>
       <div className="min-w-0">
         {day.items.map((item) => (

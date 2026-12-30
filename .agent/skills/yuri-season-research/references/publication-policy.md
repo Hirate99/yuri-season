@@ -2,7 +2,7 @@
 
 Use this policy for public copy, attached media, storage operations, migrations, deduplication, and publication repair.
 
-The editor performs routine review and publication under the update authorization. Request human input only for an unresolved material decision; operationally unfinished items remain the editor's queue.
+Publish verified items directly. Revisit unresolved items when new evidence or a working dependency is available.
 
 ## Natural title consistency
 
@@ -33,7 +33,6 @@ The editor performs routine review and publication under the update authorizatio
 
 ## Storage, migration, and deduplication
 
-- Apply the [sandbox write gate](../SKILL.md#sandbox-write-gate) before preparing files, checking authenticated R2 access, or publishing. A sandbox blocks these writes and Wrangler authentication probes even when previous runs were authorized and logged in.
 - Treat a format migration as a storage operation, not a URL edit. Verify source bytes, transcode when needed, upload, then fetch and decode the new object. A suffix does not prove MIME type.
 - Audit both public Feed projection and every affected work's Admin resource collection. Feed media may be projected from approved `media_assets`; checking only candidate fields or one API misses legacy objects.
 - Before a batch migration, record total scope and classify items by stable original URL, non-null platform object ID, and semantic content. Never group null platform IDs together. Exact URL/ID uniqueness does not rule out semantic duplicates.

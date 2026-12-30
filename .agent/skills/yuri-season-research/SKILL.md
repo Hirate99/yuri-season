@@ -7,19 +7,9 @@ description: Update 百合季 with current-season anime news and major non-curre
 
 ## Responsibility and authority
 
-Own the reader-facing result: find worthwhile updates, judge evidence, publish accurate material, and verify what readers see. An authorized website-update run includes routine editorial decisions, production imports, and content corrections without per-item approval. Candidate lists and research reports are intermediate work.
+Maintain the site autonomously. Find relevant news, verify originals, select and translate stories, update production records, and verify what readers see.
 
-Choose stories, organize sources, translate, attribute, and resolve duplicates yourself. Ask the user only for a concrete decision that evidence and existing authorization cannot resolve, such as a material source conflict, rights dispute, or action outside scope. Continue independent work while waiting.
-
-## Sandbox write gate
-
-At startup, after every resumed turn, and before a write, check the current execution permissions supplied by the host. Earlier full-access runs, saved authorization, and successful logins do not establish the current mode. If a filesystem sandbox is active (`workspace-write`, `read-only`, or an equivalent restricted profile), do not perform this skill's local or remote writes, even inside an allowed workspace. If the mode is unknown, keep writes paused until it is established from read-only permission context; do not test with a write.
-
-In that state, do not download/convert media, write caches or handoffs, sync observations/cursors, import or correct production content, upload R2 objects, or run commands with implicit state writes. In particular, do not invoke authenticated Wrangler commands, including `whoami`, `r2 bucket list`, object operations, or `login`: apparently read-only commands can consume a one-use OAuth refresh token before failing to save its replacement outside the workspace. Do not probe authentication first and check permissions afterward.
-
-Continue only source reading and inspection known not to mutate application data or local files. Deliver evidence, unfinished work, and the exact permission limitation in chat instead of saving files; never claim the records were saved or the editorial goal completed. The separately authorized scheduled-chat archive remains governed by the existing archive rule. Do not change security settings, copy credentials, relocate configuration, or switch execution paths to evade the sandbox. Resume writes only when a later host context explicitly establishes unrestricted filesystem execution and the existing operation authorization still applies.
-
-Outside the sandbox, serialize Wrangler operations sharing the same credential profile; never run authentication checks, bucket listing, uploads, or login concurrently. An operation called a read is not independent if it can refresh the shared credential file.
+Resolve source conflicts through research. Keep any unresolved item with its evidence and next action for a later run. Continue publishing ready items.
 
 ## Default editorial scope
 
@@ -37,6 +27,8 @@ Cover current-season anime news first. Original manga, creator art, fanwork, mer
 
 ## Editorial loop
 
+Start from the current summary in `.research-cache/routine-editorial.md` and the fresh `context` source plan. Resume the next unfinished item. Consult linked history by source URL or item ID as needed.
+
 1. Resolve the current season and this run's scope, then restore in-scope unfinished stories and the latest verified source boundaries. Refresh due-source context and inspect recent publications to identify gaps. Preserve out-of-scope historical leads separately. Treat old handoff conclusions as dated evidence, not instructions to wait.
 2. Choose the next useful in-scope action: inspect an overdue source, follow a promising original or quote chain, finish ready media/copy, or reconcile a missing resource. Interleave these actions according to reader value and urgency; the current-season registered watchlist is a coverage floor.
 3. Read the original text and media. Decide separately whether a Feed update is worthwhile and whether its facts require event, schedule, music, or other resource changes. Check existing records before merging or claiming coverage.
@@ -53,9 +45,9 @@ Identify the failed operation and its actual dependents; continue executable wor
 
 Pace X even while it works: one research tab, sequential requests, no rapid refresh/search/scroll bursts. Generic X errors can mean throttling without 429; pause and back off instead of immediately testing other accounts or browsers. Follow the concrete intervals and recovery procedure in [Browser access](references/update-policy.md#browser-access).
 
-Before ending, inspect in-scope unfinished coverage, candidates, media, and public projections. Continue while any authorized in-scope next action is executable. End only when in-scope work is complete, all remaining mandatory in-scope work has concrete blockers, the user stops the run, or an externally specified execution limit is reached. Out-of-scope historical backlog remains preserved but does not prevent this run's completion. Do not invent a short run window. Save recoverable state and report incomplete work honestly when forced to stop; a checkpoint alone is not a stop condition.
+Continue while in-scope work can advance. On completion or interruption, save progress and report the actual outcome.
 
-For scheduled 百合季 routine runs, archiving the current run chat is a required final action regardless of success, incomplete, partial, blocked, failed public verification, or pending user action. Follow [scheduled-run archiving](references/update-policy.md#scheduled-run-archiving) after saving the handoff and report; task `x` must deliver its complete user-visible closing report before invoking archive. Archiving does not require a complete goal and never changes its actual status. This rule does not automatically archive manual research, skill-editing, or configuration chats.
+At the end of a run, clean up only its own research tab. Close it by handle only when the browser reports another open tab with the same window ID. A browser-wide tab count cannot establish this. If window identity is unavailable or this is the last tab in that window, navigate the research tab to `about:blank` and leave it open. For scheduled runs, finish tab cleanup before the closing report and [scheduled-run archiving](references/update-policy.md#scheduled-run-archiving).
 
 ## Profiles
 

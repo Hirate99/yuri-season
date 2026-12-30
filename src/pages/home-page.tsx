@@ -8,9 +8,11 @@ import { HomeCalendar } from "@/components/home-calendar";
 import { NextSeason } from "@/components/next-season";
 import { SectionHeading } from "@/components/section-heading";
 import { SeasonHero } from "@/components/season-hero";
+import { SeasonVideoPanel } from "@/components/season-video-panel";
 import { useViewerTimeZone } from "@/hooks/use-viewer-timezone";
 import { orderByBroadcastFromToday } from "@/lib/home-ordering";
 import { seasonHasEnded } from "@/lib/season-presentation";
+import { homeSeasonVideo, seasonVideo } from "@/lib/season-videos";
 import { cn, page, textButton } from "@/lib/ui";
 
 const columnClasses = {
@@ -64,6 +66,7 @@ export function HomePage({
     ? catalog.anime
     : orderByBroadcastFromToday(catalog.anime, timeZone, now);
 
+  const video = seasonSlug ? seasonVideo(catalog.season) : homeSeasonVideo(catalog.season, now);
   const stillAiring = worksAnime.some((anime) => anime.status !== "finished");
 
   return (
@@ -87,6 +90,8 @@ export function HomePage({
       )}
 
       {nextSeason && <NextSeason preview={nextSeason} viewerTimeZone={timeZone} />}
+
+      {video && <SeasonVideoPanel className="mt-10 md:mt-12" video={video} />}
 
       <section id="works" className="mt-10 md:mt-12">
         <SectionHeading

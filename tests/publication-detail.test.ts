@@ -122,6 +122,16 @@ describe("publication details", () => {
     });
   });
 
+  test("lists other news about the same work, without the article itself", async () => {
+    const publication = await publishedOfficialItem();
+    const page = await readPublicationPage(database.binding(), publication.id);
+    const ids = page!.moreUpdates.map(({ id }) => id);
+
+    expect(ids).not.toContain(publication.id);
+    expect(ids.length).toBeLessThanOrEqual(4);
+    expect(page!.moreUpdates.every(({ animeId }) => animeId === "anime-kimishinu")).toBe(true);
+  });
+
   test("returns zone-less SQLite capture timestamps as explicit UTC instants", async () => {
     const publication = await publishedOfficialItem();
     database.sqlite

@@ -25,6 +25,8 @@ import {
   readPublicationDocument,
 } from "~/repositories/publications";
 
+const MORE_UPDATES = 4;
+
 export async function readHomePage(db: D1Database, timeZone: string, seasonSlug?: string) {
   const now = new Date();
 
@@ -79,9 +81,15 @@ export async function readPublicationPage(
   ]);
   if (!item) return null;
 
-  const assets = await readPublicationAssets(db, item.media?.id ?? null);
+  const [assets, workFeed] = await Promise.all([
+    readPublicationAssets(db, item.media?.id ?? null),
+    item.animeId ? readFeed(db, { animeId: item.animeId, limit: MORE_UPDATES + 1 }) : null,
+  ]);
+  const moreUpdates = (workFeed?.items ?? [])
+    .filter((update) => update.id !== item.id)
+    .slice(0, MORE_UPDATES);
 
-  return { item, document, assets, corrections };
+  return { item, document, assets, corrections, moreUpdates };
 }
 
 export function createPublicService(env: Env) {

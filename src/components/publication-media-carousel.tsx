@@ -1,9 +1,10 @@
 import useEmblaCarousel from "embla-carousel-react";
 import AutoHeight from "embla-carousel-auto-height";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { MediaItem, PublicationAsset } from "@/domain";
+import { cn } from "@/lib/ui";
 
 type CarouselImage = {
   id: string;
@@ -15,27 +16,37 @@ type CarouselImage = {
   height: number | null;
 };
 
-function MediaCaption({ image }: { image: CarouselImage }) {
+// Tall pictures stay within one screen, with the panel filling the space beside them.
+const pictureHeight = "max-h-[min(70svh,620px)]";
+const figureClass = "mt-7 md:mt-8";
+const panelClass =
+  "overflow-hidden rounded-[16px] bg-raised ring-1 ring-black/[0.05] md:rounded-[20px]";
+
+function MediaCaption({ image, title }: { image: CarouselImage; title: string }) {
   return (
-    <figcaption className="flex flex-wrap items-center justify-between gap-2 bg-[#f7f7f9] px-4 py-3 text-xs text-muted">
-      <span>{image.rightsStatus === "press_kit" ? "官方图片" : "图片来自原帖"}</span>
+    <figcaption className="mt-2.5 flex items-start justify-between gap-4 text-xs leading-5 text-muted">
+      <span className="min-w-0">
+        {image.altText !== title && <span className="mr-2 text-ink">{image.altText}</span>}
+        {image.rightsStatus === "press_kit" ? "官方图片" : "图片来自原帖"}
+      </span>
       <a
-        className="transition hover:text-ink"
+        className="inline-flex shrink-0 items-center gap-0.5 hover:text-accent"
         href={image.sourceUrl}
         target="_blank"
         rel="noreferrer"
       >
-        图片来源 ↗
+        图片来源
+        <ArrowUpRight size={12} />
       </a>
     </figcaption>
   );
 }
 
-function SinglePublicationImage({ image }: { image: CarouselImage }) {
+function SinglePublicationImage({ image, title }: { image: CarouselImage; title: string }) {
   return (
-    <figure className="mb-10 overflow-hidden rounded-xl bg-white border border-line">
+    <figure className={figureClass}>
       <img
-        className="block h-auto w-full select-none"
+        className={cn("block h-auto w-full object-contain select-none", panelClass, pictureHeight)}
         src={image.url}
         width={image.width ?? undefined}
         height={image.height ?? undefined}
@@ -44,7 +55,7 @@ function SinglePublicationImage({ image }: { image: CarouselImage }) {
         decoding="async"
         referrerPolicy="no-referrer"
       />
-      <MediaCaption image={image} />
+      <MediaCaption image={image} title={title} />
     </figure>
   );
 }
@@ -80,7 +91,7 @@ export function publicationCarouselImages(
   return images;
 }
 
-function MultiplePublicationImages({ images }: { images: CarouselImage[] }) {
+function MultiplePublicationImages({ images, title }: { images: CarouselImage[]; title: string }) {
   const [viewportRef, api] = useEmblaCarousel({ loop: true, align: "start" }, [AutoHeight()]);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [measuredAspectRatios, setMeasuredAspectRatios] = useState<Record<string, string>>({});
@@ -106,8 +117,8 @@ function MultiplePublicationImages({ images }: { images: CarouselImage[] }) {
   }, [api, measuredAspectRatios]);
 
   return (
-    <figure className="mb-10 overflow-hidden rounded-xl bg-white border border-line">
-      <div className="relative isolate">
+    <figure className={figureClass}>
+      <div className={cn("relative isolate", panelClass)}>
         <div
           className="overflow-hidden"
           ref={viewportRef}
@@ -117,7 +128,7 @@ function MultiplePublicationImages({ images }: { images: CarouselImage[] }) {
           <div className="flex touch-pan-y items-start transition-[height] duration-300 ease-out">
             {images.map((image, index) => (
               <div
-                className="min-w-0 flex-[0_0_100%] overflow-hidden"
+                className={cn("min-w-0 flex-[0_0_100%] overflow-hidden", pictureHeight)}
                 key={image.id}
                 role="group"
                 aria-roledescription="slide"
@@ -180,7 +191,7 @@ function MultiplePublicationImages({ images }: { images: CarouselImage[] }) {
           <ChevronRight size={19} strokeWidth={2.4} />
         </button>
         <div
-          className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-2 backdrop-blur-sm"
+          className="absolute bottom-3 left-1/2 flex -translate-x-1/2 md:hidden items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-2 backdrop-blur-sm"
           aria-label="选择图片"
         >
           {images.map((image, index) => (
@@ -196,7 +207,36 @@ function MultiplePublicationImages({ images }: { images: CarouselImage[] }) {
         </div>
       </div>
 
-      <MediaCaption image={active} />
+      <div
+        className="scrollbar-hidden mt-2.5 hidden gap-2 overflow-x-auto p-0.5 md:flex"
+        aria-label="选择图片"
+      >
+        {images.map((image, index) => (
+          <button
+            className={cn(
+              "h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-raised transition",
+              index === selectedIndex
+                ? "ring-2 ring-accent"
+                : "opacity-60 ring-1 ring-black/[0.06] hover:opacity-100",
+            )}
+            key={image.id}
+            type="button"
+            aria-label={`查看第 ${index + 1} 张图片`}
+            aria-current={index === selectedIndex ? "true" : undefined}
+            onClick={() => api?.scrollTo(index)}
+          >
+            <img
+              className="h-full w-full object-cover"
+              src={image.url}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+            />
+          </button>
+        ))}
+      </div>
+      <MediaCaption image={active} title={title} />
     </figure>
   );
 }
@@ -215,7 +255,7 @@ export function PublicationMediaCarousel({
     [assets, media, fallbackAlt],
   );
   if (images.length === 0) return null;
-  if (images.length === 1) return <SinglePublicationImage image={images[0]} />;
+  if (images.length === 1) return <SinglePublicationImage image={images[0]} title={fallbackAlt} />;
 
-  return <MultiplePublicationImages images={images} />;
+  return <MultiplePublicationImages images={images} title={fallbackAlt} />;
 }

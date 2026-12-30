@@ -109,6 +109,8 @@ export type PublicationDetailResponse = {
   document: PublicationDocument | null;
   assets: PublicationAsset[];
   corrections: PublicationCorrection[];
+  /** The latest other news about the same work. */
+  moreUpdates: FeedItem[];
 };
 
 export type Discussion = {

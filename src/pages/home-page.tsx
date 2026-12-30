@@ -8,7 +8,7 @@ import { HomeCalendar } from "@/components/home-calendar";
 import { NextSeason } from "@/components/next-season";
 import { SectionHeading } from "@/components/section-heading";
 import { SeasonHero } from "@/components/season-hero";
-import { SeasonVideoPanel } from "@/components/season-video-panel";
+import { SeasonVideoFeature } from "@/components/season-video-feature";
 import { useViewerTimeZone } from "@/hooks/use-viewer-timezone";
 import { orderByBroadcastFromToday } from "@/lib/home-ordering";
 import { seasonHasEnded } from "@/lib/season-presentation";
@@ -89,9 +89,18 @@ export function HomePage({
         />
       )}
 
-      {nextSeason && <NextSeason preview={nextSeason} viewerTimeZone={timeZone} />}
+      {nextSeason && <NextSeason preview={nextSeason} viewerTimeZone={timeZone} now={now} />}
 
-      {video && <SeasonVideoPanel className="mt-10 md:mt-12" video={video} />}
+      {video && (
+        <SeasonVideoFeature
+          className="mt-10 md:mt-12"
+          video={video}
+          season={catalog.season}
+          anime={catalog.anime}
+          viewerTimeZone={timeZone}
+          now={now}
+        />
+      )}
 
       <section id="works" className="mt-10 md:mt-12">
         <SectionHeading

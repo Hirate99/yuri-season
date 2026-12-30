@@ -2,24 +2,23 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { SeasonPreview } from "@/domain";
 import { shortDate } from "@/lib/format";
+import { orderByPremiere } from "@/lib/home-ordering";
 import { bangumiCoverUrl } from "@/lib/media-url";
 import { seasonVideo } from "@/lib/season-videos";
-import { textButton } from "@/lib/ui";
+import { cn, textButton } from "@/lib/ui";
 import { CoverImage } from "./cover-image";
-import { SeasonVideoPanel } from "./season-video-panel";
+import { SeasonVideoFeature } from "./season-video-feature";
 import { SectionHeading } from "./section-heading";
 
 export function NextSeason({
   preview: { season, anime },
   viewerTimeZone,
+  now,
 }: {
   preview: SeasonPreview;
   viewerTimeZone: string;
+  now: Date;
 }) {
-  const byPremiere = [...anime].sort(
-    (left, right) => Date.parse(left.premiereAt) - Date.parse(right.premiereAt),
-  );
-
   const video = seasonVideo(season);
 
   return (
@@ -33,30 +32,46 @@ export function NextSeason({
           </Link>
         }
       />
-      <ul className="scrollbar-hidden -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-8 md:gap-4 md:overflow-visible md:px-0">
-        {byPremiere.slice(0, 8).map((work) => (
-          <li key={work.id} className="w-28 shrink-0 snap-start md:w-auto">
-            <Link
-              to="/anime/$slug"
-              params={{ slug: work.slug }}
-              className="group block rounded-lg outline-offset-4"
-            >
-              <CoverImage
-                className="aspect-[3/4] w-full rounded-lg ring-1 ring-black/[0.06]"
-                src={bangumiCoverUrl(work.coverUrl, 400)}
-                alt=""
-              />
-              <span className="mt-2 block text-xs text-accent tabular-nums">
-                {shortDate(work.premiereAt, viewerTimeZone)}首播
-              </span>
-              <span className="mt-0.5 line-clamp-2 text-[13px] leading-[18px] font-semibold group-hover:text-accent">
-                {work.titleZh}
-              </span>
-            </Link>
-          </li>
-        ))}
+      {video && (
+        <SeasonVideoFeature
+          video={video}
+          season={season}
+          anime={anime}
+          viewerTimeZone={viewerTimeZone}
+          now={now}
+        />
+      )}
+      {/* On wide screens the video already lists these works. */}
+      <ul
+        className={cn(
+          "scrollbar-hidden -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-8 md:gap-4 md:overflow-visible md:px-0",
+          video && "mt-5 lg:hidden",
+        )}
+      >
+        {orderByPremiere(anime)
+          .slice(0, 8)
+          .map((work) => (
+            <li key={work.id} className="w-28 shrink-0 snap-start md:w-auto">
+              <Link
+                to="/anime/$slug"
+                params={{ slug: work.slug }}
+                className="group block rounded-lg outline-offset-4"
+              >
+                <CoverImage
+                  className="aspect-[3/4] w-full rounded-lg ring-1 ring-black/[0.06]"
+                  src={bangumiCoverUrl(work.coverUrl, 400)}
+                  alt=""
+                />
+                <span className="mt-2 block text-xs text-accent tabular-nums">
+                  {shortDate(work.premiereAt, viewerTimeZone)}首播
+                </span>
+                <span className="mt-0.5 line-clamp-2 text-[13px] leading-[18px] font-semibold group-hover:text-accent">
+                  {work.titleZh}
+                </span>
+              </Link>
+            </li>
+          ))}
       </ul>
-      {video && <SeasonVideoPanel className="mt-6 md:mt-8" video={video} />}
     </section>
   );
 }

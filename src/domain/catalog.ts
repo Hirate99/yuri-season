@@ -143,6 +143,7 @@ export type CatalogAnime = Pick<
   | "slug"
   | "titleZh"
   | "titleJa"
+  | "synopsis"
   | "yuriKind"
   | "yuriStatus"
   | "status"

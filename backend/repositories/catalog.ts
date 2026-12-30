@@ -92,6 +92,7 @@ function mapCatalogAnime(row: CatalogAnimeRecord): CatalogAnime {
     slug: row.slug,
     titleZh: row.titleZh,
     titleJa: row.titleJa,
+    synopsis: row.synopsis,
     yuriKind: row.yuriKind,
     yuriStatus: row.yuriStatus,
     status: row.status,

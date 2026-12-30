@@ -59,6 +59,7 @@ const catalogAnimeSelection = {
   slug: animeTable.slug,
   titleZh: animeTable.titleZh,
   titleJa: animeTable.titleJa,
+  synopsis: animeTable.synopsis,
   yuriKind: animeTable.yuriKind,
   yuriStatus: animeTable.yuriStatus,
   status: animeTable.status,

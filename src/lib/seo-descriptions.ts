@@ -41,7 +41,7 @@ export function catalogDescription(catalog: CatalogResponse, home = false): stri
     catalog.anime.length
       ? `${home ? season : "本季"}已收录 ${catalog.anime.length} 部作品，包括${titles}。`
       : `${season}片单整理中。`,
-    "查看百合、关系向、女性群像与观察中标签，结合中日文片名、放送时间和作品资料选择想追的动画。",
+    "查看百合、关系向、女性群像等分类，结合中日文片名、放送时间和作品资料选择想追的动画。",
     home
       ? "还可追踪官方消息、声优与制作人员动态，并回到原始来源查看详情。"
       : "点击作品可查看简介、角色与声优、制作人员及相关情报。",

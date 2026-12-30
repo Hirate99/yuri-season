@@ -22,6 +22,7 @@ const {
 
 const animeSummarySelection = {
   ...publicAnimeColumns,
+  seasonSlug: seasonsTable.slug,
   seasonLabel: seasonsTable.label,
   seasonStartsOn: seasonsTable.startsOn,
   slotId: broadcastSlotsTable.id,

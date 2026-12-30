@@ -28,7 +28,7 @@ describe("public content labels", () => {
     expect(yuriLabel("adjacent")).toBe("女性群像");
   });
 
-  test("shows unresolved classifications as an observation state", () => {
-    expect(yuriDisplayLabel("strong", "pending")).toBe("观察中");
+  test("shows unresolved classifications as an pending state", () => {
+    expect(yuriDisplayLabel("strong", "pending")).toBe("关系向 · 待确认");
   });
 });

@@ -1,4 +1,5 @@
 import type { Season } from "@/domain";
+import { calendarParts } from "./timezone";
 
 export type SeasonVisualName = "spring" | "summer" | "autumn" | "winter";
 
@@ -54,7 +55,9 @@ export const seasonPalettes: Record<
   },
 };
 
-export function seasonVisualName(season: Season): SeasonVisualName {
+export function seasonVisualName(
+  season: Pick<Season, "slug" | "label" | "startsOn">,
+): SeasonVisualName {
   const fromSlug = (Object.keys(seasonVisuals) as SeasonVisualName[]).find((name) =>
     season.slug.toLowerCase().includes(name),
   );
@@ -72,4 +75,12 @@ export function seasonVisualName(season: Season): SeasonVisualName {
   if (month >= 10) return "autumn";
 
   return "winter";
+}
+
+/** Seasons turn over at midnight in Japan. */
+export function seasonHasEnded(season: Season, now: Date): boolean {
+  const { year, month, day } = calendarParts(now, "Asia/Tokyo");
+  const [endYear = 0, endMonth = 0, endDay = 0] = season.endsOn.split("-").map(Number);
+
+  return Date.UTC(year, month - 1, day) > Date.UTC(endYear, endMonth - 1, endDay);
 }

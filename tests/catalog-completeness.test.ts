@@ -5,6 +5,7 @@ import {
   readCalendar,
   readCurrentAnimeOptions,
   readSeasons,
+  readWorkOptions,
 } from "~/repositories/catalog";
 import { readAnimePage, readAnimeRelated, readHomePage } from "~/application/public/service";
 import { eventOccursToday } from "@/lib/calendar-events";
@@ -105,6 +106,7 @@ describe("current-season catalog", () => {
       "coverUrl",
       "currentEpisode",
       "id",
+      "premiereAt",
       "primarySlot",
       "slug",
       "status",
@@ -113,6 +115,20 @@ describe("current-season catalog", () => {
       "yuriKind",
       "yuriStatus",
     ]);
+  });
+
+  test("lists every work for search and covers for each season", async () => {
+    const works = await readWorkOptions(database.binding());
+    const { seasons } = await readSeasons(database.binding());
+    const summer = seasons.find((season) => season.slug === "2026-summer")!;
+
+    expect(works).toHaveLength(summer.animeCount);
+    expect(works.find((work) => work.slug === "kimishinu")).toMatchObject({
+      titleZh: expect.any(String),
+      coverUrl: expect.any(String),
+      seasonLabel: "2026 夏",
+    });
+    expect(summer.covers).toHaveLength(5);
   });
 
   test("keeps stable season archives when the current season changes", async () => {

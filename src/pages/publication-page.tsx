@@ -91,7 +91,7 @@ export function PublicationPage({
                       来源原文
                     </h2>
                   </div>
-                  <span className="rounded-full bg-raised px-2.5 py-1 text-[10px] text-muted">
+                  <span className="rounded-full bg-raised px-2.5 py-1 text-[11px] text-muted">
                     {textModeLabel[document.textMode]}
                     {document.sourceLanguage ? ` · ${document.sourceLanguage}` : ""}
                   </span>
@@ -149,8 +149,8 @@ export function PublicationPage({
 
           <aside className="space-y-6 lg:sticky lg:top-24">
             <section className="rounded-2xl bg-raised p-5">
-              <h2 className="text-[10px] font-bold tracking-[0.14em] text-muted uppercase">来源</h2>
-              <dl className="mt-4 grid gap-4 text-[11px] leading-5">
+              <h2 className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">来源</h2>
+              <dl className="mt-4 grid gap-4 text-xs leading-5">
                 <div>
                   <dt className="text-muted">发布者</dt>
                   <dd className="mt-0.5 font-semibold text-ink">
@@ -194,7 +194,7 @@ export function PublicationPage({
 
             {(item.animeSlug || relatedAnime.length > 0) && (
               <section className="px-1">
-                <h2 className="text-[10px] font-bold tracking-[0.14em] text-muted uppercase">
+                <h2 className="text-[11px] font-bold tracking-[0.14em] text-muted uppercase">
                   相关作品
                 </h2>
                 <div className="mt-3 flex flex-wrap gap-2">

@@ -7,7 +7,9 @@ import {
   readCatalog,
   readCatalogForSeason,
   readCurrentAnimeOptions,
+  readHomeCatalog,
   readSeasons,
+  readWorkOptions,
 } from "~/repositories/catalog";
 import { readAnimeDetail, readAnimeId } from "~/repositories/detail";
 import {
@@ -26,14 +28,17 @@ import {
 export async function readHomePage(db: D1Database, timeZone: string, seasonSlug?: string) {
   const now = new Date();
 
-  const [catalog, feed] = await Promise.all([
+  const [{ catalog, nextSeason }, feed] = await Promise.all([
     seasonSlug
-      ? readCatalogForSeason(db, seasonSlug, { events: "none", now })
-      : readCatalog(db, { events: "all", now }),
+      ? readCatalogForSeason(db, seasonSlug, { events: "none", now }).then((catalog) => ({
+          catalog,
+          nextSeason: null,
+        }))
+      : readHomeCatalog(db, now),
     seasonSlug ? null : readFeed(db, { limit: 6 }),
   ]);
 
-  return { catalog, feed, viewerTimeZone: timeZone, renderedAt: now.toISOString() };
+  return { catalog, nextSeason, feed, viewerTimeZone: timeZone, renderedAt: now.toISOString() };
 }
 
 /** Shared application read model used by SSR and the public API. */
@@ -55,7 +60,7 @@ export async function readAnimeRelated(
   if (!animeId) return null;
 
   const [feed, media, discussions] = await Promise.all([
-    readFeed(db, { animeId, limit: 2 }),
+    readFeed(db, { animeId, limit: 4 }),
     readMedia(db, animeId),
     readDiscussions(db, animeId),
   ]);
@@ -94,6 +99,7 @@ export function createPublicService(env: Env) {
     catalog: {
       current: () => readCatalog(env.DB),
       options: () => readCurrentAnimeOptions(env.DB),
+      works: () => readWorkOptions(env.DB),
       season: (slug: string) => readCatalogForSeason(env.DB, slug),
     },
     feed: (request: FeedOptions) => readFeed(env.DB, request),

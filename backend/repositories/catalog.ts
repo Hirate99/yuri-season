@@ -5,11 +5,13 @@ import type {
   CalendarResponse,
   CatalogResponse,
   Season,
+  SeasonPreview,
   SeasonsResponse,
+  WorkOption,
 } from "@/domain";
 import { resolveCurrentEpisode } from "@/lib/episode-progress";
 import { eventOccursToday } from "@/lib/calendar-events";
-import { asc, count, desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import { database } from "~/infrastructure/db/client";
 import {
   readCatalogAnimeForSeason,
@@ -18,7 +20,9 @@ import {
 import { readCalendarSlots, readEventsForSeason } from "~/infrastructure/db/read-models/catalog";
 import { animeTable, seasonsTable } from "~/infrastructure/db/schema";
 import { HttpError } from "~/shared/http-error";
-import { currentSeasonOn } from "./seasons/current";
+import { currentSeasonOn, previewSeasonOn } from "./seasons/current";
+
+const SEASON_COVER_COUNT = 5;
 
 const seasonProjection = {
   id: seasonsTable.id,
@@ -28,15 +32,22 @@ const seasonProjection = {
   endsOn: seasonsTable.endsOn,
 };
 
-export async function currentSeason(db: D1Database, now = new Date()): Promise<Season> {
-  const rows = await database(db)
+function seasonsQuery(db: D1Database) {
+  return database(db)
     .select(seasonProjection)
     .from(seasonsTable)
     .orderBy(desc(seasonsTable.startsOn));
-  const row = currentSeasonOn(rows, now);
-  if (!row) throw new HttpError(503, "The current season has not been configured.");
+}
 
-  return row;
+function requireCurrentSeason(seasons: Season[], now: Date): Season {
+  const season = currentSeasonOn(seasons, now);
+  if (!season) throw new HttpError(503, "The current season has not been configured.");
+
+  return season;
+}
+
+export async function currentSeason(db: D1Database, now = new Date()): Promise<Season> {
+  return requireCurrentSeason(await seasonsQuery(db), now);
 }
 
 export async function seasonBySlug(db: D1Database, slug: string): Promise<Season> {
@@ -51,19 +62,26 @@ export async function seasonBySlug(db: D1Database, slug: string): Promise<Season
 }
 
 export async function readSeasons(db: D1Database, now = new Date()): Promise<SeasonsResponse> {
-  const seasons = await database(db)
-    .select({
-      ...seasonProjection,
-      animeCount: count(animeTable.id),
-    })
-    .from(seasonsTable)
-    .leftJoin(animeTable, eq(animeTable.seasonId, seasonsTable.id))
-    .groupBy(seasonsTable.id)
-    .orderBy(desc(seasonsTable.startsOn));
+  const [seasons, works] = await database(db).batch([
+    seasonsQuery(db),
+    database(db)
+      .select({ seasonId: animeTable.seasonId, coverUrl: animeTable.coverUrl })
+      .from(animeTable)
+      .orderBy(desc(animeTable.featured), asc(animeTable.titleZh)),
+  ]);
 
   const current = currentSeasonOn(seasons, now);
   return {
-    seasons: seasons.map((season) => ({ ...season, isCurrent: season.id === current?.id })),
+    seasons: seasons.map((season) => {
+      const inSeason = works.filter((work) => work.seasonId === season.id);
+
+      return {
+        ...season,
+        animeCount: inSeason.length,
+        covers: inSeason.flatMap((work) => work.coverUrl ?? []).slice(0, SEASON_COVER_COUNT),
+        isCurrent: season.id === current?.id,
+      };
+    }),
     currentSlug: current?.slug ?? null,
   };
 }
@@ -77,6 +95,7 @@ function mapCatalogAnime(row: CatalogAnimeRecord): CatalogAnime {
     yuriKind: row.yuriKind,
     yuriStatus: row.yuriStatus,
     status: row.status,
+    premiereAt: row.premiereAt,
     currentEpisode: resolveCurrentEpisode(row),
     coverUrl: row.coverUrl,
     primarySlot:
@@ -116,6 +135,23 @@ export async function readCurrentAnimeOptions(
     .orderBy(asc(animeTable.titleZh));
 }
 
+/** Every indexed work, newest season first, for the site-wide search. */
+export async function readWorkOptions(db: D1Database): Promise<WorkOption[]> {
+  return database(db)
+    .select({
+      id: animeTable.id,
+      slug: animeTable.slug,
+      titleZh: animeTable.titleZh,
+      titleJa: animeTable.titleJa,
+      titleEn: animeTable.titleEn,
+      coverUrl: animeTable.coverUrl,
+      seasonLabel: seasonsTable.label,
+    })
+    .from(animeTable)
+    .innerJoin(seasonsTable, eq(seasonsTable.id, animeTable.seasonId))
+    .orderBy(desc(seasonsTable.startsOn), asc(animeTable.titleZh));
+}
+
 export type CatalogOptions = { events?: "all" | "today" | "none"; timeZone?: string; now?: Date };
 
 async function catalogForSeason(
@@ -150,6 +186,28 @@ export async function readCatalog(
   return catalogForSeason(db, await currentSeason(db, options.now), options);
 }
 
+/** The current catalog, plus the next season during the last two weeks before it starts. */
+export async function readHomeCatalog(
+  db: D1Database,
+  now: Date,
+): Promise<{ catalog: CatalogResponse; nextSeason: SeasonPreview | null }> {
+  const seasons = await seasonsQuery(db);
+  const upcoming = previewSeasonOn(seasons, now);
+
+  const [catalog, upcomingRows] = await Promise.all([
+    catalogForSeason(db, requireCurrentSeason(seasons, now), { events: "all", now }),
+    upcoming ? readCatalogAnimeForSeason(db, upcoming.id) : [],
+  ]);
+
+  return {
+    catalog,
+    nextSeason:
+      upcoming && upcomingRows.length > 0
+        ? { season: upcoming, anime: upcomingRows.map(mapCatalogAnime) }
+        : null,
+  };
+}
+
 export async function readCatalogForSeason(
   db: D1Database,
   slug: string,
@@ -172,6 +230,8 @@ async function calendarForSeason(db: D1Database, season: Season): Promise<Calend
     yuriKind: row.yuriKind,
     yuriStatus: row.yuriStatus,
     visualTheme: row.visualTheme,
+    status: row.status,
+    premiereAt: row.premiereAt,
     coverUrl: row.coverUrl,
     currentEpisode: resolveCurrentEpisode(row),
     slot: {

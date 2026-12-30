@@ -41,6 +41,7 @@ function HomeRoute() {
   return (
     <HomePage
       catalog={data.catalog}
+      nextSeason={data.nextSeason}
       feed={data.feed}
       viewerTimeZone={data.viewerTimeZone}
       renderedAt={data.renderedAt}

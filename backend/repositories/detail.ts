@@ -112,6 +112,7 @@ export async function readAnimeDetail(db: D1Database, slug: string): Promise<Ani
 
   return {
     ...mapAnime(row),
+    season: { slug: row.seasonSlug, label: row.seasonLabel, startsOn: row.seasonStartsOn },
     episodeDurationMin: row.episodeDurationMin,
     sourceMaterial: row.sourceMaterial,
     broadcasts,

@@ -17,6 +17,7 @@ const featured: CatalogAnime = {
   yuriKind: "canon",
   yuriStatus: "confirmed",
   status: "airing",
+  premiereAt: "2026-07-03",
   currentEpisode: 8,
   coverUrl: "https://example.com/featured.webp",
   primarySlot: {

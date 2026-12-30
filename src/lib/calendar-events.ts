@@ -1,5 +1,10 @@
 import type { CalendarEvent } from "@/domain";
 
+/** Same order on the server and in every browser, unlike `localeCompare`. */
+function compareText(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 function dateKey(date: Date, timeZone: string): string {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
@@ -125,7 +130,8 @@ export function prioritizeCalendarEvents(
     .map(({ event }) => event);
 }
 
-function eventComparisonDateKey(event: CalendarEvent, now: Date): string | null {
+/** The date that places an event on the calendar. Birthdays recur, so theirs is this year. */
+export function eventComparisonDateKey(event: CalendarEvent, now: Date): string | null {
   const eventDay = eventDateKey(event);
   if (event.eventType !== "birthday" || eventDay === null) return eventDay;
 
@@ -149,7 +155,7 @@ export function partitionCalendarEvents(events: CalendarEvent[], now = new Date(
   }
 
   const tieBreak = (left: CalendarEvent, right: CalendarEvent) =>
-    left.title.localeCompare(right.title) || left.id.localeCompare(right.id);
+    compareText(left.title, right.title) || compareText(left.id, right.id);
   const tieBreakByStartTime = (left: CalendarEvent, right: CalendarEvent) => {
     if (
       !left.startsAt ||

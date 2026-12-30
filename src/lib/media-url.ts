@@ -9,11 +9,12 @@ export function publicMediaUrl(key: string): string | null {
   return `${PUBLIC_MEDIA_ORIGIN}/${parts.map(encodeURIComponent).join("/")}`;
 }
 
-export function bangumiCoverUrl(url: string | null, width: 100 | 200 | 400): string | null {
+/** Bangumi serves its covers at fixed widths. Other hosts are returned unchanged. */
+export function bangumiCoverUrl(url: string | null, width: 100 | 200 | 400 | 600): string | null {
   if (!url) return null;
 
   return url.replace(
-    /^https:\/\/lain\.bgm\.tv\/r\/\d+\/pic\/cover\//,
+    /^https:\/\/lain\.bgm\.tv\/(?:r\/\d+\/)?pic\/cover\//,
     `https://lain.bgm.tv/r/${width}/pic/cover/`,
   );
 }

@@ -3,6 +3,7 @@ import { ArrowRight, Star } from "lucide-react";
 import { ViewerTimeZoneContext, useDetectedViewerTimeZone } from "@/hooks/use-viewer-timezone";
 import { useVoteOpen } from "@/hooks/use-vote-open";
 import { BrandMark } from "./brand-mark";
+import { WorkSearch } from "./work-search";
 import { authClient } from "@/features/community/auth-client";
 
 const nav = [
@@ -21,7 +22,7 @@ function AccountLink() {
     <Link
       to="/account"
       title={name}
-      className="max-w-28 truncate justify-self-end rounded-full bg-raised px-3 py-2 text-xs font-semibold text-muted hover:text-accent sm:max-w-44"
+      className="max-w-28 truncate rounded-full bg-raised px-3 py-2 text-xs font-semibold text-muted hover:text-accent sm:max-w-44"
     >
       {name}
     </Link>
@@ -96,7 +97,10 @@ export function AppShell() {
               <span>YuriSeason</span>
             </Link>
             <Navigation showVote={showVote} />
-            <AccountLink />
+            <div className="flex items-center gap-2 justify-self-end">
+              <WorkSearch />
+              <AccountLink />
+            </div>
           </div>
         </header>
         <Navigation mobile showVote={showVote} />

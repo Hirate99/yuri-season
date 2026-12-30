@@ -1,6 +1,6 @@
 import { Badge } from "@/components/badge";
 import { EmptyState, LoadingRows } from "@/components/empty-state";
-import { VirtualWindowGrid } from "@/components/virtual-window-grid";
+import { VirtualWindowList } from "@/components/virtual-window-list";
 import type { SearchMemorySummary } from "@/domain";
 import { dateTime } from "@/lib/format";
 import { cn } from "@/lib/ui";
@@ -104,15 +104,15 @@ export function SearchMemoryMonitor() {
       {filtered.length === 0 ? (
         <EmptyState title={view === "attention" ? "没有受阻的检索" : "暂无检索记录"} />
       ) : (
-        <VirtualWindowGrid
+        <VirtualWindowList
           items={filtered}
           getKey={(record) => record.id}
-          estimateRowSize={225}
+          estimateSize={() => 237}
           renderItem={(record) => {
             const status = statusPresentation(record.status);
 
             return (
-              <article className="rounded-2xl bg-raised p-4" key={record.id}>
+              <article className="mt-3 rounded-2xl bg-raised p-4" key={record.id}>
                 <header className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
                     <Badge>{kindLabels[record.searchKind]}</Badge>

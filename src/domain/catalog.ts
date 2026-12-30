@@ -19,7 +19,7 @@ export type SeasonSummary = Season & {
 };
 
 export type SeasonsResponse = {
-  seasons: SeasonSummary[];
+  seasons: (SeasonSummary & { covers: string[] })[];
   currentSlug: string | null;
 };
 
@@ -135,6 +135,8 @@ export type AnimeSummary = {
 
 export type AnimeOption = Pick<AnimeSummary, "id" | "slug" | "titleZh" | "titleJa" | "titleEn">;
 
+export type WorkOption = AnimeOption & { coverUrl: string | null; seasonLabel: string };
+
 export type CatalogAnime = Pick<
   AnimeSummary,
   | "id"
@@ -144,6 +146,7 @@ export type CatalogAnime = Pick<
   | "yuriKind"
   | "yuriStatus"
   | "status"
+  | "premiereAt"
   | "currentEpisode"
   | "coverUrl"
   | "primarySlot"
@@ -157,6 +160,8 @@ export type CalendarEntry = {
   yuriKind: YuriKind;
   yuriStatus: YuriStatus;
   visualTheme: string;
+  status: AnimeStatus;
+  premiereAt: string;
   coverUrl: string | null;
   currentEpisode: number | null;
   slot: BroadcastSlot;
@@ -183,6 +188,7 @@ export type CalendarEvent = {
 };
 
 export type AnimeDetail = AnimeSummary & {
+  season: Pick<Season, "slug" | "label" | "startsOn">;
   broadcasts: BroadcastSlot[];
   staff: PersonCredit[];
   cast: CharacterCredit[];
@@ -209,6 +215,8 @@ export type CatalogResponse = {
   events: CalendarEvent[];
   generatedAt: string;
 };
+
+export type SeasonPreview = Pick<CatalogResponse, "season" | "anime">;
 
 export type CalendarResponse = {
   season: Season;

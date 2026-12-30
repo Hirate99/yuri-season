@@ -5,7 +5,7 @@ export const SITE_ORIGIN = "https://i-yuri.com";
 export const SITE_NAME = "YuriSeason";
 
 export const SITE_DESCRIPTION =
-  "YuriSeason 为百合动画爱好者整理季度片单、每周放送表与最新情报。结合百合、关系向、女性群像和观察中标签选择想追的作品，查看角色与声优、制作人员、主题曲及官方动态，每条情报都可回到原始来源。";
+  "YuriSeason 为百合动画爱好者整理季度片单、每周放送表与最新情报。结合百合、关系向、女性群像等分类选择想追的作品，查看角色与声优、制作人员、主题曲及官方动态，每条情报都可回到原始来源。";
 
 export function pageUrl(path: string): string {
   return new URL(path, SITE_ORIGIN).href;

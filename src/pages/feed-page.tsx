@@ -2,14 +2,17 @@ import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import type { AnimeOption } from "@/domain";
 import { EmptyState } from "@/components/empty-state";
-import { FeedCard } from "@/components/feed-card";
 import { RssSubscribe } from "@/components/rss-subscribe";
 import { AnimeCombobox } from "@/components/anime-combobox";
-import { VirtualWindowGrid } from "@/components/virtual-window-grid";
+import { FilterList } from "@/components/filter-list";
+import { VirtualWindowList } from "@/components/virtual-window-list";
+import { FeedDay } from "@/features/feed/feed-day";
+import { useViewerTimeZone } from "@/hooks/use-viewer-timezone";
+import { groupFeedByDay } from "@/lib/feed-days";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { feedOptions } from "@/lib/queries";
 import { feedFilters, feedQuery, type FeedSearch } from "@/lib/feed-search";
-import { cn, page, textButton } from "@/lib/ui";
+import { page, textButton } from "@/lib/ui";
 
 export function FeedPage({
   animeOptions,
@@ -30,10 +33,10 @@ export function FeedPage({
 
   return (
     <div className={page}>
-      <header className="mb-6 grid gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-6">
+      <header className="mb-3 grid md:mb-6 gap-3 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-6">
         <h1 className="page-title !mt-0">情报</h1>
         <form
-          className="flex h-10 w-full items-center gap-2 justify-self-end rounded-lg bg-raised pl-3 focus-within:bg-white focus-within:ring-2 focus-within:ring-accent-soft sm:max-w-64"
+          className="flex h-10 w-full items-center gap-2 justify-self-end rounded-xl bg-raised pl-4 focus-within:bg-white focus-within:ring-2 focus-within:ring-accent-soft sm:max-w-64 lg:max-w-[264px]"
           onSubmit={(event) => {
             event.preventDefault();
             onSearch({ ...search, q: query.trim() || undefined });
@@ -66,36 +69,22 @@ export function FeedPage({
         </form>
       </header>
 
-      <section className="min-w-0" aria-label="情报列表" aria-busy={refreshing}>
-        <div className="sticky top-15 z-20 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 bg-white pb-2 md:top-16 md:gap-4 md:py-2">
-          <div
-            className="scrollbar-hidden flex min-w-0 gap-1 overflow-x-auto md:w-fit"
-            aria-label="筛选动态"
-          >
-            {feedFilters.map((filter) => (
-              <button
-                key={filter.value}
-                type="button"
-                aria-pressed={(search.category ?? "all") === filter.value}
-                className={cn(
-                  "inline-flex h-10 items-center rounded-lg px-2 text-[13px] whitespace-nowrap transition-colors md:px-3 md:text-sm",
-                  (search.category ?? "all") === filter.value
-                    ? "bg-accent-soft/70 font-semibold text-accent"
-                    : "text-muted hover:text-ink",
-                )}
-                onClick={() =>
-                  onSearch({
-                    ...search,
-                    category: filter.value === "all" ? undefined : filter.value,
-                  })
-                }
-              >
-                {filter.label}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center justify-end gap-2">
-            <div className="w-10 min-w-0 md:w-44">
+      <section
+        className="min-w-0 lg:grid lg:grid-cols-[minmax(0,1fr)_264px] lg:gap-x-12"
+        aria-label="情报列表"
+        aria-busy={refreshing}
+      >
+        <div className="sticky top-15 z-20 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 bg-white py-2 md:top-16 md:gap-4 md:py-2 lg:top-24 lg:col-start-2 lg:row-start-1 lg:block lg:self-start lg:rounded-[24px] lg:bg-raised lg:p-4">
+          <FilterList
+            label="筛选动态"
+            options={feedFilters}
+            value={search.category ?? "all"}
+            onChange={(category) =>
+              onSearch({ ...search, category: category === "all" ? undefined : category })
+            }
+          />
+          <div className="flex items-center justify-end md:gap-2 lg:mt-4 lg:flex-wrap lg:justify-between lg:border-t lg:border-line lg:pt-4">
+            <div className="w-10 min-w-0 md:w-44 lg:w-full">
               <AnimeCombobox
                 compact
                 anime={animeOptions}
@@ -105,13 +94,16 @@ export function FeedPage({
             </div>
             {(search.anime || search.q || search.category) && (
               <button
-                className="h-10 shrink-0 text-xs font-semibold text-accent"
+                className="h-10 shrink-0 text-xs font-semibold text-accent lg:order-1 lg:px-3"
                 onClick={() => onSearch({})}
               >
                 重置
               </button>
             )}
-            <span aria-hidden="true" className="h-4 w-px shrink-0 bg-line" />
+            <span
+              aria-hidden="true"
+              className="hidden h-4 w-px shrink-0 bg-line md:block lg:hidden"
+            />
             <RssSubscribe
               key={JSON.stringify(search)}
               search={search}
@@ -119,13 +111,15 @@ export function FeedPage({
             />
           </div>
         </div>
-        {search.anime && (
-          <p className="mt-1 mb-2 text-xs text-accent">
-            作品：
-            {animeOptions.find((anime) => anime.slug === search.anime)?.titleZh ?? search.anime}
-          </p>
-        )}
-        <FeedResults key={JSON.stringify(request)} search={search} refreshing={refreshing} />
+        <div className="min-w-0 pt-3 lg:col-start-1 lg:row-start-1 lg:pt-1">
+          {search.anime && (
+            <p className="mb-4 text-xs text-accent lg:hidden">
+              作品：
+              {animeOptions.find((anime) => anime.slug === search.anime)?.titleZh ?? search.anime}
+            </p>
+          )}
+          <FeedResults key={JSON.stringify(request)} search={search} refreshing={refreshing} />
+        </div>
       </section>
     </div>
   );
@@ -133,6 +127,8 @@ export function FeedPage({
 
 function FeedResults({ search, refreshing }: { search: FeedSearch; refreshing: boolean }) {
   const feed = useInfiniteQuery(feedOptions(search));
+  const timeZone = useViewerTimeZone() ?? "Asia/Tokyo";
+  const [now] = useState(() => new Date());
 
   const items = useMemo(() => {
     const seen = new Set<string>();
@@ -146,21 +142,23 @@ function FeedResults({ search, refreshing }: { search: FeedSearch; refreshing: b
     });
   }, [feed.data]);
 
+  const days = useMemo(() => groupFeedByDay(items, timeZone), [items, timeZone]);
+
   const loadMore = () => {
     if (feed.hasNextPage && !feed.isFetching) void feed.fetchNextPage();
   };
 
   return (
     <>
-      <div className="h-1" role="status">
-        <span className="sr-only">{refreshing ? "加载中" : ""}</span>
-      </div>
-      <VirtualWindowGrid
-        items={items}
-        getKey={(item) => item.id}
-        wideLanes={2}
-        renderItem={(item) => <FeedCard item={item} preserveFeedContext />}
-        estimateRowSize={190}
+      <p className="sr-only" role="status">
+        {refreshing ? "加载中" : ""}
+      </p>
+      <VirtualWindowList
+        items={days}
+        getKey={(day) => day.key}
+        renderItem={(day) => <FeedDay day={day} timeZone={timeZone} now={now} />}
+        estimateSize={(day) => 40 + day.items.length * 205}
+        overscan={1}
         hasMore={!refreshing && !feed.error && feed.hasNextPage}
         loadingMore={feed.isFetchingNextPage}
         onLoadMore={loadMore}

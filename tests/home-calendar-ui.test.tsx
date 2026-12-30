@@ -27,6 +27,7 @@ const catalog: CatalogResponse = {
       yuriKind: "canon",
       yuriStatus: "confirmed",
       status: "airing",
+      premiereAt: "2026-07-03",
       currentEpisode: 9,
       primarySlot: {
         id: "friday-slot",
@@ -47,6 +48,7 @@ const catalog: CatalogResponse = {
       yuriKind: "strong",
       yuriStatus: "confirmed",
       status: "airing",
+      premiereAt: "2026-07-06",
       currentEpisode: 8,
       primarySlot: {
         id: "monday-slot",
@@ -130,7 +132,8 @@ test("home calendar turns the current week into the homepage navigation", async 
   expect(html).toContain("周五放送");
   expect(html).toContain("1 部");
   expect(html).toContain("周五的作品");
-  expect(html).not.toContain(">周一的作品<");
+  expect(html.indexOf(">接下来<")).toBeGreaterThan(html.indexOf(">周五的作品<"));
+  expect(html.indexOf(">周一的作品<")).toBeGreaterThan(html.indexOf(">接下来<"));
   expect(html).toContain("周末特别活动");
   expect(html).toContain('href="/calendar"');
 });

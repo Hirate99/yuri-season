@@ -4,7 +4,9 @@ import { ArrowUpRight } from "lucide-react";
 import type { CatalogAnime, Season } from "@/domain";
 import { shortDate, weekdayLabel } from "@/lib/format";
 import { broadcastInstantOnViewerDate, localBroadcastDisplay, timeZoneLabel } from "@/lib/timezone";
-import { seasonVisualName, seasonVisuals } from "@/lib/season-presentation";
+import { bangumiCoverUrl } from "@/lib/media-url";
+import { seasonPalettes, seasonVisualName, seasonVisuals } from "@/lib/season-presentation";
+import { cn } from "@/lib/ui";
 import { CoverImage } from "./cover-image";
 import { SeasonGlyphArt } from "./season-glyph-art";
 
@@ -119,6 +121,11 @@ export function SeasonHero({
       ? localBroadcastDisplay(slot, effectiveTimeZone, referenceNow)
       : null;
 
+  const showCard = (index: number) => {
+    rememberedCardIndexBySeason.set(season.slug, index);
+    setActiveIndex(index);
+  };
+
   const broadcastLabel = getBroadcastLabel(active, archived, effectiveTimeZone, referenceNow);
 
   useEffect(() => {
@@ -175,82 +182,82 @@ export function SeasonHero({
 
   return (
     <header
-      className={`relative isolate overflow-hidden pb-6 pt-2 ${active ? "min-h-190 sm:min-h-180 md:min-h-140 lg:min-h-[610px]" : "min-h-110 md:min-h-[520px]"}`}
+      className="grid gap-x-5 gap-y-8 pt-2 pb-10 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.72fr)] lg:pt-6 lg:pb-10"
       aria-label={`${season.label} 百合动画`}
     >
-      <div className="absolute left-0 top-3 z-20 md:top-8">
-        <div className="flex flex-col items-start gap-1">
-          <p
-            data-season-year
-            className="text-sm leading-none font-medium tracking-[0.04em] text-ink tabular-nums md:text-base"
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-stretch gap-x-4 lg:pr-10">
+        <div className="flex flex-col items-start justify-between gap-6 py-2">
+          <div>
+            <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 leading-none">
+              <span
+                data-season-year
+                className="text-base font-medium tracking-[0.04em] text-ink tabular-nums"
+              >
+                {seasonYear(season)}
+              </span>
+              <span className="hidden text-[11px] font-semibold tracking-[0.14em] text-muted sm:inline">
+                YURI ANIME INDEX
+              </span>
+            </p>
+            <p
+              data-season-english
+              className="mt-2 text-[clamp(2.125rem,8.6vw,5.5rem)] leading-[0.9] font-bold tracking-[-0.02em] lg:text-[clamp(4.5rem,7.2vw,6.25rem)]"
+              style={{ color: seasonPalettes[visualName].deep }}
+            >
+              {seasonPresentation.english}
+            </p>
+            <p
+              data-season-date
+              className="mt-3 text-xs tracking-[0.035em] whitespace-nowrap text-muted tabular-nums md:text-sm"
+            >
+              {shortDate(season.startsOn)} — {shortDate(season.endsOn)}
+            </p>
+          </div>
+          <a
+            href="#works"
+            onClick={(event) => {
+              event.preventDefault();
+              document.getElementById("works")?.scrollIntoView({
+                behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                  ? "auto"
+                  : "smooth",
+                block: "start",
+              });
+            }}
+            className="group inline-flex flex-wrap items-baseline gap-x-2 gap-y-1 text-ink"
           >
-            {seasonYear(season)}
-          </p>
-          <p
-            data-season-english
-            className="text-[30px] leading-[0.92] font-bold tracking-[0.045em] text-accent md:text-[38px]"
-          >
-            {seasonPresentation.english}
-          </p>
+            <strong className="text-2xl leading-none font-medium tracking-[-0.045em] tabular-nums">
+              {count}
+            </strong>
+            <span className="text-xs text-muted">部百合动画</span>
+            <span className="inline-flex items-baseline gap-1 text-xs font-medium text-accent">
+              {archived ? "查看归档" : "浏览本季"}
+              <ArrowUpRight
+                size={13}
+                aria-hidden="true"
+                className="self-center transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
+              />
+            </span>
+          </a>
         </div>
-        <p
-          data-season-date
-          className="mt-2 whitespace-nowrap text-xs tracking-[0.035em] text-muted tabular-nums"
-        >
-          {shortDate(season.startsOn)} — {shortDate(season.endsOn)}
-        </p>
+        <div className="pointer-events-none">
+          <h1 className="sr-only">{seasonPresentation.glyph}</h1>
+          <SeasonGlyphArt season={visualName} className="size-40 sm:size-56 lg:size-68" />
+          <span data-season-glyph={seasonPresentation.glyph} className="sr-only">
+            {seasonPresentation.glyph}
+          </span>
+        </div>
       </div>
-
-      <div className="pointer-events-none absolute -left-[5%] top-[92px] z-0 grid h-[350px] w-[84%] place-items-center sm:left-[2%] sm:top-[100px] sm:h-[440px] sm:w-[70%] md:left-[7%] md:top-[62px] md:h-[500px] md:w-[49%]">
-        <h1 className="sr-only">{seasonPresentation.glyph}</h1>
-        <SeasonGlyphArt season={visualName} className="h-full w-full" />
-        <span data-season-glyph={seasonPresentation.glyph} className="sr-only">
-          {seasonPresentation.glyph}
-        </span>
-        <span
-          className="absolute right-[3%] top-[28%] hidden text-[10px] font-semibold tracking-[0.14em] text-accent md:right-[1%] md:top-[31%] md:block"
-          style={{ writingMode: "vertical-rl" }}
-        >
-          YURI ANIME INDEX
-        </span>
-      </div>
-
-      <a
-        href="#works"
-        onClick={(event) => {
-          event.preventDefault();
-          document.getElementById("works")?.scrollIntoView({
-            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-              ? "auto"
-              : "smooth",
-            block: "start",
-          });
-        }}
-        className="group absolute bottom-7 left-0 z-20 inline-flex items-baseline gap-2 py-2 text-ink md:bottom-10"
-      >
-        <strong className="text-2xl leading-none font-medium tracking-[-0.045em] tabular-nums">
-          {count}
-        </strong>
-        <span className="text-xs text-muted">部百合动画</span>
-        <span className="text-xs font-medium text-accent">
-          {archived ? "查看归档" : "浏览本季"}
-        </span>
-        <ArrowUpRight
-          size={13}
-          aria-hidden="true"
-          className="text-accent transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transform-none"
-        />
-      </a>
 
       {active && (
         <figure
-          className="absolute right-0 top-[160px] z-10 w-[66%] max-w-[430px] sm:top-[150px] sm:w-[52%] md:right-[1%] md:top-[54px] md:w-[42%] md:max-w-[500px]"
+          className="grid grid-cols-[112px_minmax(0,1fr)] gap-x-7 pl-4 sm:grid-cols-[150px_minmax(0,1fr)] lg:grid-cols-[minmax(0,1.12fr)_minmax(0,1fr)] lg:self-center lg:pl-3"
           onMouseEnter={() => setPaused(true)}
           onMouseLeave={() => setPaused(false)}
           onFocusCapture={() => setPaused(true)}
           onBlurCapture={() => setPaused(false)}
         >
-          <div className="season-card-stage relative mx-auto aspect-[3/4] w-[86%] max-w-[268px] md:w-[64%]">
+          <div className="season-card-stage relative aspect-[3/4] w-full self-start">
             {cards.map((item, index) => {
               const position = cardPosition(index, visibleIndex, cards.length);
 
@@ -262,88 +269,62 @@ export function SeasonHero({
                   data-card-position={position}
                   aria-hidden={position === "active" ? undefined : true}
                   tabIndex={position === "active" ? undefined : -1}
-                  className="season-card absolute inset-0 block rounded-[5px]"
+                  className="season-card absolute inset-0 block rounded-lg"
                 >
                   <CoverImage
-                    className="h-full w-full rounded-[5px] ring-1 ring-black/5"
-                    src={item.coverUrl}
+                    className="h-full w-full rounded-lg ring-1 ring-black/5"
+                    src={bangumiCoverUrl(item.coverUrl, 400)}
                     alt={position === "active" ? `${item.titleZh} 封面` : ""}
                     eager
                   />
                 </Link>
               );
             })}
+          </div>
 
-            {cards.length > 1 && (
-              <div
-                className="absolute -top-11 right-0 z-20 flex items-center"
-                aria-label="切换主推作品"
+          <figcaption className="flex min-w-0 flex-col justify-between gap-3 py-1">
+            <div>
+              <p className="text-xs font-medium text-accent">{broadcastLabel}</p>
+              <Link
+                to="/anime/$slug"
+                params={{ slug: active.slug }}
+                className="mt-1.5 line-clamp-3 text-base text-balance leading-6 font-semibold text-ink transition-colors hover:text-accent md:text-lg md:leading-7"
               >
+                {active.titleZh}
+              </Link>
+              {slot && (
+                <p className="mt-2 text-xs leading-5 text-muted tabular-nums">
+                  {weekdayLabel(slot.weekday)} {slot.localTime} {timeZoneLabel(slot.timezone)}
+                  {local && (
+                    <span className="block">
+                      {local.weekday} {local.time} {local.timezone}
+                    </span>
+                  )}
+                </p>
+              )}
+            </div>
+            {cards.length > 1 && (
+              <div className="-mb-3 -ml-1 flex" aria-label="切换主推作品">
                 {cards.map((item, index) => (
                   <button
                     key={item.id}
                     type="button"
                     aria-label={`显示 ${item.titleZh}`}
                     aria-pressed={index === visibleIndex}
-                    onClick={() => {
-                      rememberedCardIndexBySeason.set(season.slug, index);
-                      setActiveIndex(index);
-                    }}
-                    onMouseEnter={() => {
-                      rememberedCardIndexBySeason.set(season.slug, index);
-                      setActiveIndex(index);
-                    }}
-                    className={`relative grid size-10 place-items-center text-[10px] tabular-nums transition-colors ${index === visibleIndex ? "font-semibold text-ink" : "text-muted hover:text-ink"}`}
+                    onClick={() => showCard(index)}
+                    onMouseEnter={() => showCard(index)}
+                    className="group/page grid h-10 w-9 place-items-center"
                   >
-                    {String(index + 1).padStart(2, "0")}
                     <span
-                      className={`absolute bottom-1 size-1 rounded-full bg-accent ${index === visibleIndex ? "opacity-100" : "opacity-0"}`}
-                      aria-hidden="true"
+                      className={cn(
+                        "h-[3px] w-7 rounded-full transition-colors",
+                        index === visibleIndex ? "bg-accent" : "bg-line group-hover/page:bg-muted",
+                      )}
                     />
                   </button>
                 ))}
               </div>
             )}
-          </div>
-
-          <figcaption className="relative mt-7 min-h-32">
-            {slot && (
-              <div
-                className="pointer-events-none absolute -top-7 right-0 z-0 whitespace-nowrap text-[clamp(4.25rem,11vw,7.5rem)] leading-none font-semibold tracking-[-0.075em] text-accent-soft tabular-nums"
-                aria-hidden="true"
-              >
-                {slot.localTime}
-              </div>
-            )}
-            <div className="relative z-10 flex items-end justify-between gap-4 pt-10 md:pt-14">
-              <div className="min-w-0">
-                <Link
-                  to="/anime/$slug"
-                  params={{ slug: active.slug }}
-                  className="text-sm leading-6 font-semibold text-ink transition-colors hover:text-accent md:text-base"
-                >
-                  {active.titleZh}
-                  <ArrowUpRight
-                    size={13}
-                    aria-hidden="true"
-                    className="ml-1 inline-block align-baseline text-accent"
-                  />
-                </Link>
-                {slot && (
-                  <p className="mt-1 text-[11px] leading-5 text-muted tabular-nums">
-                    {weekdayLabel(slot.weekday)} · {timeZoneLabel(slot.timezone)}
-                    {local && (
-                      <span className="block">
-                        {local.weekday} {local.time} {local.timezone}
-                      </span>
-                    )}
-                  </p>
-                )}
-              </div>
-              <span className="shrink-0 pb-1 text-[11px] font-medium text-accent">
-                {broadcastLabel}
-              </span>
-            </div>
           </figcaption>
         </figure>
       )}

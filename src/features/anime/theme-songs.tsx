@@ -21,6 +21,11 @@ function credits(song: ThemeSong) {
     .join(" · ");
 }
 
+/** Bare numbers such as "8" or "1-3" need the unit. Anything else is already a phrase. */
+function episodeLabel(range: string): string {
+  return /^[\d\s,、~～–—-]+$/.test(range) ? `第 ${range} 话` : range;
+}
+
 function hasAppleMusic(song: ThemeSong) {
   try {
     return song.officialUrl ? new URL(song.officialUrl).hostname === "music.apple.com" : false;
@@ -31,7 +36,7 @@ function hasAppleMusic(song: ThemeSong) {
 
 function SongMark({ song }: { song: ThemeSong }) {
   return (
-    <span className="grid h-full w-full place-items-center bg-white text-xs font-black text-[#7568d0]">
+    <span className="grid h-full w-full place-items-center bg-white text-xs font-black text-accent">
       {kindLabel[song.songKind]}
       {song.sequence > 1 ? song.sequence : ""}
     </span>
@@ -47,7 +52,7 @@ export function ThemeSongsSection({ songs }: { songs: ThemeSong[] }) {
       <div className="grid gap-2 lg:grid-cols-2">
         {songs.map((song) => (
           <article
-            className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-raised p-3"
+            className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-raised p-3"
             key={song.id}
           >
             {song.coverUrl ? (
@@ -70,21 +75,21 @@ export function ThemeSongsSection({ songs }: { songs: ThemeSong[] }) {
               </span>
             )}
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#7568d0]">
+              <p className="text-xs font-bold text-accent">
                 {kindLabel[song.songKind]}
                 {song.sequence > 1 ? song.sequence : ""}
               </p>
               <h3 className="mt-1 truncate text-sm font-semibold">{song.title}</h3>
               <p className="mt-1 text-xs text-muted">
                 {song.artist}
-                {song.episodeRange ? ` · ${song.episodeRange}` : ""}
+                {song.episodeRange ? ` · ${episodeLabel(song.episodeRange)}` : ""}
               </p>
               {credits(song) && <p className="mt-1 truncate text-xs text-muted">{credits(song)}</p>}
             </div>
             <div className="flex items-center gap-1">
               {song.officialUrl && (
                 <a
-                  className="grid size-9 place-items-center rounded-full bg-white text-[#7568d0] shadow-sm"
+                  className="grid size-9 place-items-center rounded-full bg-white text-accent shadow-sm"
                   href={song.officialUrl}
                   target="_blank"
                   rel="noreferrer"

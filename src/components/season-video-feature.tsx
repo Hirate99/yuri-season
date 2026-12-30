@@ -6,7 +6,14 @@ import { shortDate, weekdayLabel } from "@/lib/format";
 import { orderByPremiere } from "@/lib/home-ordering";
 import { bangumiCoverUrl } from "@/lib/media-url";
 import { seasonPalettes, seasonVisualName } from "@/lib/season-presentation";
-import { type SeasonVideo, videoLength, videoPageUrl, videoPlayerUrl } from "@/lib/season-videos";
+import {
+  type SeasonVideo,
+  startsOnItsOwn,
+  videoLength,
+  videoPageUrl,
+  videoPlayerPermissions,
+  videoPlayerUrl,
+} from "@/lib/season-videos";
 import { weekdayInTimeZone } from "@/lib/timezone";
 import { cn } from "@/lib/ui";
 import { CoverImage } from "./cover-image";
@@ -24,9 +31,9 @@ function Player({ video }: { video: SeasonVideo }) {
     <iframe
       ref={frame}
       className="absolute inset-0 size-full"
-      src={videoPlayerUrl(video)}
+      src={videoPlayerUrl(video, startsOnItsOwn(navigator.userAgent))}
       title={video.title}
-      allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+      allow={videoPlayerPermissions}
       allowFullScreen
       // Keeps the player from sending this page elsewhere. Its links open in a new tab.
       sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation"

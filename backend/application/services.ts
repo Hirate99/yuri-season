@@ -3,11 +3,20 @@ import { createPublicService } from "./public/service";
 import { createResearchService } from "./research/service";
 import type { AdminPrincipal } from "~/infrastructure/auth";
 import * as community from "~/repositories/community";
+import * as annualVote from "~/repositories/annual-vote";
 
 export function createRequestServices(env: Env, principal?: AdminPrincipal) {
   return {
     admin: createAdminService(env, principal),
     public: createPublicService(env),
+    get annualVote() {
+      return {
+        links: annualVote.voteLinks.bind(null, env.DB),
+        read: annualVote.readVote.bind(null, env.DB),
+        submit: annualVote.submitBallot.bind(null, env.DB),
+        withdraw: annualVote.withdrawBallot.bind(null, env.DB),
+      };
+    },
     research: createResearchService(env),
     get community() {
       return {

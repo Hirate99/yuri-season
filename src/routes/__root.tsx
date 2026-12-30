@@ -4,8 +4,10 @@ import { AppShell } from "@/components/app-shell";
 import appCss from "@/styles/app.css?url";
 import type { RouterContext } from "@/router-context";
 import { SITE_DESCRIPTION } from "@/lib/seo";
+import { isVoteOpen } from "@/domain/vote-schedule";
 
 export const Route = createRootRouteWithContext<RouterContext>()({
+  loader: () => ({ voteOpen: isVoteOpen(Date.now()) }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },

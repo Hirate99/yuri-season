@@ -27,6 +27,7 @@ import { Route as DiscussionsIdRouteImport } from './routes/discussions.$id'
 import { Route as FeedIdRouteImport } from './routes/feed.$id'
 import { Route as SeasonSlugRouteImport } from './routes/season.$slug'
 import { Route as UpdatesIdRouteImport } from './routes/updates.$id'
+import { Route as Vote2026RouteImport } from './routes/vote.2026'
 import { Route as AnimeSlugDiscussionsRouteImport } from './routes/anime.$slug_.discussions'
 
 const IndexRoute = IndexRouteImport.update({
@@ -119,6 +120,11 @@ const UpdatesIdRoute = UpdatesIdRouteImport.update({
   path: '/updates/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Vote2026Route = Vote2026RouteImport.update({
+  id: '/vote/2026',
+  path: '/vote/2026',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AnimeSlugDiscussionsRoute = AnimeSlugDiscussionsRouteImport.update({
   id: '/anime/$slug_/discussions',
   path: '/anime/$slug/discussions',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/feed/$id': typeof FeedIdRoute
   '/season/$slug': typeof SeasonSlugRoute
   '/updates/$id': typeof UpdatesIdRoute
+  '/vote/2026': typeof Vote2026Route
   '/admin/': typeof AdminIndexRoute
   '/anime/$slug/discussions': typeof AnimeSlugDiscussionsRoute
 }
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
   '/feed/$id': typeof FeedIdRoute
   '/season/$slug': typeof SeasonSlugRoute
   '/updates/$id': typeof UpdatesIdRoute
+  '/vote/2026': typeof Vote2026Route
   '/admin': typeof AdminIndexRoute
   '/anime/$slug/discussions': typeof AnimeSlugDiscussionsRoute
 }
@@ -185,6 +193,7 @@ export interface FileRoutesById {
   '/feed/$id': typeof FeedIdRoute
   '/season/$slug': typeof SeasonSlugRoute
   '/updates/$id': typeof UpdatesIdRoute
+  '/vote/2026': typeof Vote2026Route
   '/admin/': typeof AdminIndexRoute
   '/anime/$slug_/discussions': typeof AnimeSlugDiscussionsRoute
 }
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/feed/$id'
     | '/season/$slug'
     | '/updates/$id'
+    | '/vote/2026'
     | '/admin/'
     | '/anime/$slug/discussions'
   fileRoutesByTo: FileRoutesByTo
@@ -228,6 +238,7 @@ export interface FileRouteTypes {
     | '/feed/$id'
     | '/season/$slug'
     | '/updates/$id'
+    | '/vote/2026'
     | '/admin'
     | '/anime/$slug/discussions'
   id:
@@ -249,6 +260,7 @@ export interface FileRouteTypes {
     | '/feed/$id'
     | '/season/$slug'
     | '/updates/$id'
+    | '/vote/2026'
     | '/admin/'
     | '/anime/$slug_/discussions'
   fileRoutesById: FileRoutesById
@@ -264,6 +276,7 @@ export interface RootRouteChildren {
   DiscussionsIdRoute: typeof DiscussionsIdRoute
   SeasonSlugRoute: typeof SeasonSlugRoute
   UpdatesIdRoute: typeof UpdatesIdRoute
+  Vote2026Route: typeof Vote2026Route
   AnimeSlugDiscussionsRoute: typeof AnimeSlugDiscussionsRoute
 }
 
@@ -395,6 +408,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UpdatesIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vote/2026': {
+      id: '/vote/2026'
+      path: '/vote/2026'
+      fullPath: '/vote/2026'
+      preLoaderRoute: typeof Vote2026RouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/anime/$slug_/discussions': {
       id: '/anime/$slug_/discussions'
       path: '/anime/$slug/discussions'
@@ -448,6 +468,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiscussionsIdRoute: DiscussionsIdRoute,
   SeasonSlugRoute: SeasonSlugRoute,
   UpdatesIdRoute: UpdatesIdRoute,
+  Vote2026Route: Vote2026Route,
   AnimeSlugDiscussionsRoute: AnimeSlugDiscussionsRoute,
 }
 export const routeTree = rootRouteImport

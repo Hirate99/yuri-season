@@ -22,6 +22,14 @@ bun run dev
 
 然后在 Whistle 的 Rules 面板新建规则，直接粘贴 [`whistle.rules`](./whistle.rules) 的内容并启用，再访问 `https://i-yuri.com`。页面、前端资源和 Vite HMR 会转到本机的 `[::1]:3000`，`/api/**` 与 `r2.i-yuri.com` 保持生产链路；本地 SSR 也会只读生产公开 API，而不会连接生产 D1。这里明确使用 IPv6，是为了避免 Windows 上其他系统进程占用 `127.0.0.1:3000`。这个切换标记仅在 Vite 开发环境生效。首次使用 HTTPS 抓包时仍需按 Whistle 提示安装并信任其根证书。
 
+## 2026 年度动画投票
+
+`/vote/2026` 的候选名单、评分和评分人数保存在 [nominees-2026.json](./src/domain/nominees-2026.json)。数据取自 2026 年 12 月 30 日的 [Bangumi](https://bgm.tv/anime/browser/airtime/2026)，按收藏人数选取每季前 20 部和全年剧场版前 20 部，再与本站片单合并去重。正数 ID 对应 Bangumi 条目，0 保留给没有独立条目的站内电视版。已有选票引用这些 ID，更新评分时须保留 ID。
+
+本地测试用 `bun run db:migrate:local` 创建选票表，直接访问本机开发地址。投票依赖 `BETTER_AUTH_SECRET` 签名的浏览器 Cookie，每个浏览器可保存一张选票。换设备或清除 Cookie 后无法识别原票。
+
+投票于日本时间 2027 年 1 月 4 日零点（北京时间 1 月 3 日 23:00）截止，时间由 [vote-schedule.ts](./src/domain/vote-schedule.ts) 的 `voteClosesAt` 统一控制。截止后接口拒绝提交、修改和撤回，首页和导航入口隐藏，独立投票页保留并显示最终排行。
+
 ## 代码风格
 
 手写源码统一使用 Prettier：两空格缩进、双引号、分号，目标行宽 100 字符。生成的路由和 Worker 类型由生成器维护。

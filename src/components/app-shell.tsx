@@ -1,5 +1,7 @@
 import { Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { ArrowRight, Star } from "lucide-react";
 import { ViewerTimeZoneContext, useDetectedViewerTimeZone } from "@/hooks/use-viewer-timezone";
+import { useVoteOpen } from "@/hooks/use-vote-open";
 import { BrandMark } from "./brand-mark";
 import { authClient } from "@/features/community/auth-client";
 
@@ -8,6 +10,7 @@ const nav = [
   { to: "/calendar", label: "日历", exact: false },
   { to: "/feed", label: "情报", exact: false },
   { to: "/seasons", label: "季度", exact: false },
+  { to: "/vote/2026", label: "投票", exact: false },
 ] as const;
 
 function AccountLink() {
@@ -25,41 +28,47 @@ function AccountLink() {
   );
 }
 
-function Navigation({ mobile = false }: { mobile?: boolean }) {
+function Navigation({ mobile = false, showVote }: { mobile?: boolean; showVote: boolean }) {
   return (
     <nav
       className={
         mobile
-          ? "fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+          ? "fixed inset-x-0 bottom-0 z-30 grid auto-cols-fr grid-flow-col border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
           : "hidden h-full items-stretch md:flex"
       }
       aria-label={mobile ? "移动端主导航" : "主导航"}
     >
-      {nav.map((item) => (
-        <Link
-          key={item.to}
-          to={item.to}
-          activeOptions={{ exact: item.exact }}
-          className={
-            mobile
-              ? "relative grid h-14 place-items-center text-sm text-muted"
-              : "relative grid place-items-center px-4 text-sm font-medium text-muted transition hover:text-ink"
-          }
-          activeProps={{
-            className: mobile
-              ? "!text-accent font-semibold after:absolute after:top-0 after:h-0.5 after:w-5 after:bg-accent"
-              : "!text-ink after:absolute after:bottom-3 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-accent",
-          }}
-        >
-          {item.label}
-        </Link>
-      ))}
+      {nav
+        .filter((item) => showVote || item.to !== "/vote/2026")
+        .map((item) => (
+          <Link
+            key={item.to}
+            to={item.to}
+            activeOptions={{ exact: item.exact }}
+            className={
+              mobile
+                ? "relative grid h-14 place-items-center text-sm text-muted"
+                : "relative grid place-items-center px-4 text-sm font-medium text-muted transition hover:text-ink"
+            }
+            activeProps={{
+              className: mobile
+                ? "!text-accent font-semibold after:absolute after:top-0 after:h-0.5 after:w-5 after:bg-accent"
+                : "!text-ink after:absolute after:bottom-3 after:left-1/2 after:size-1 after:-translate-x-1/2 after:rounded-full after:bg-accent",
+            }}
+          >
+            {item.label}
+          </Link>
+        ))}
     </nav>
   );
 }
 
 export function AppShell() {
   const viewerTimeZone = useDetectedViewerTimeZone();
+  const showVote = useVoteOpen();
+  const isHome = useRouterState({
+    select: (state) => (state.resolvedLocation ?? state.location).pathname === "/",
+  });
 
   const isAdmin = useRouterState({
     select: (state) =>
@@ -86,12 +95,22 @@ export function AppShell() {
               <BrandMark className="size-7 text-[#786bd1]" />
               <span>YuriSeason</span>
             </Link>
-            <Navigation />
+            <Navigation showVote={showVote} />
             <AccountLink />
           </div>
         </header>
-        <Navigation mobile />
+        <Navigation mobile showVote={showVote} />
         <main>
+          {showVote && isHome && (
+            <Link
+              to="/vote/2026"
+              className="group flex items-center justify-center gap-2 bg-linear-to-r from-[#f5f1ff] via-[#ede7ff] to-[#ffedf1] px-3 py-3 text-sm font-bold text-[#6346ac]"
+            >
+              <Star size={16} fill="#ffc95d" stroke="#d79123" /> 2026 年度动画投票
+              <span className="hidden text-sm font-normal sm:inline">· 选出你最喜欢的三部动画</span>
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+            </Link>
+          )}
           <Outlet />
         </main>
       </div>

@@ -86,7 +86,7 @@ export function AnimeCombobox({
           type: "button",
           "aria-label": "按作品筛选",
           title: selected.label,
-          className: `group relative flex h-10 w-full items-center rounded-lg bg-white text-ink transition focus-visible:outline-2 focus-visible:outline-accent ${compact ? "justify-center px-2 hover:bg-accent-soft/40 md:justify-end" : "border border-line px-3 hover:border-accent/40"}`,
+          className: `group relative flex h-10 w-full items-center rounded-lg bg-white text-ink transition focus-visible:outline-2 focus-visible:outline-accent ${compact ? "justify-center px-2 hover:bg-accent-soft/40 md:justify-end lg:justify-between lg:rounded-xl lg:px-4 lg:hover:bg-white lg:hover:text-accent" : "border border-line px-3 hover:border-accent/40"}`,
         })}
       >
         {compact && (

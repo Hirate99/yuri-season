@@ -20,9 +20,19 @@ export function orderByBroadcastFromToday<T extends CatalogAnime>(
   viewerTimeZone: string,
   now: Date,
 ): T[] {
-  const { airingToday, rest } = partitionByAiringToday(anime, viewerTimeZone, now);
+  const finished = anime.filter((item) => item.status === "finished");
 
-  return [...airingToday, ...orderByNextBroadcast(rest, now)];
+  const { airingToday, rest } = partitionByAiringToday(
+    anime.filter((item) => item.status !== "finished"),
+    viewerTimeZone,
+    now,
+  );
+
+  return [
+    ...airingToday,
+    ...orderByNextBroadcast(rest, now),
+    ...orderByNextBroadcast(finished, now),
+  ];
 }
 
 export function partitionByAiringToday<T extends CatalogAnime>(

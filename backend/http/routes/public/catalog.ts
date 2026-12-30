@@ -23,6 +23,9 @@ export const catalogRoutes = new Hono<ApiEnvironment>()
   .get("/catalog/options", async (context) =>
     publicJson(context, await context.var.services.public.catalog.options()),
   )
+  .get("/catalog/works", async (context) =>
+    publicJson(context, await context.var.services.public.catalog.works()),
+  )
   .get("/calendar", async (context) =>
     publicJson(context, await context.var.services.public.calendar.current()),
   )

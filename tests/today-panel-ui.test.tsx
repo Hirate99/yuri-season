@@ -27,6 +27,7 @@ const catalog: CatalogResponse = {
       yuriKind: "canon",
       yuriStatus: "confirmed",
       status: "airing",
+      premiereAt: "2026-07-03",
       currentEpisode: 9,
       primarySlot: {
         id: "slot",

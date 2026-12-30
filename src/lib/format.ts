@@ -39,6 +39,15 @@ export function dateTime(value: string | null, timeZone?: string): string {
   }).format(date);
 }
 
+export function clockTime(value: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("zh-CN", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).format(new Date(value));
+}
+
 export function relativeTime(value: string | null): string {
   if (!value) return "尚未检查";
 
@@ -62,7 +71,7 @@ export function yuriDisplayLabel(
   kind: "canon" | "strong" | "adjacent",
   status: "confirmed" | "pending",
 ): string {
-  return status === "pending" ? "观察中" : yuriLabel(kind);
+  return status === "pending" ? `${yuriLabel(kind)} · 待确认` : yuriLabel(kind);
 }
 
 export function contentLabel(value: string): string {

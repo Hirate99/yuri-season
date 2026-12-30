@@ -1,26 +1,38 @@
 import { ArrowUpRight, CakeSlice } from "lucide-react";
 import type { CharacterCredit, PersonCredit } from "@/domain";
 import { SectionHeading } from "@/components/section-heading";
-import { CoverImage } from "@/components/cover-image";
-import { characterPortraitObjectPosition } from "@/lib/character-portraits";
+import { CharacterAvatar } from "@/components/character-avatar";
 
 function AccountLinks({ accounts }: { accounts: PersonCredit["accounts"] }) {
+  if (accounts.length === 0) return null;
+
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1">
+    <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1">
       {accounts.map((account) => (
         <a
-          className="inline-flex items-center gap-1 text-xs text-muted hover:text-ink"
+          className="inline-flex items-center gap-0.5 text-xs text-muted hover:text-accent"
           key={account.id}
           href={account.url}
+          title={account.handle ?? undefined}
           target="_blank"
           rel="noreferrer"
         >
-          {account.handle ?? account.platform}
+          {account.platform}
           <ArrowUpRight size={11} />
         </a>
       ))}
     </div>
   );
+}
+
+function groupByRole(staff: PersonCredit[]): [role: string, people: PersonCredit[]][] {
+  const roles = new Map<string, PersonCredit[]>();
+
+  for (const credit of staff) {
+    roles.set(credit.role, [...(roles.get(credit.role) ?? []), credit]);
+  }
+
+  return [...roles];
 }
 
 export function StaffSection({ staff }: { staff: PersonCredit[] }) {
@@ -29,28 +41,60 @@ export function StaffSection({ staff }: { staff: PersonCredit[] }) {
   return (
     <section id="staff">
       <SectionHeading title="制作" />
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-        {staff.map((credit) => (
-          <article
-            className="surface grid grid-cols-[88px_minmax(0,1fr)] items-baseline gap-3 px-4 py-3 text-sm"
-            key={credit.id}
-          >
-            <span className="text-xs text-muted">{credit.role}</span>
-            <div>
-              <h3 className="font-semibold">{credit.name}</h3>
-              {credit.nameNative && credit.nameNative !== credit.name && (
-                <p className="mt-0.5 text-xs text-muted">{credit.nameNative}</p>
-              )}
-              {credit.accounts.length > 0 && (
-                <div className="mt-2">
-                  <AccountLinks accounts={credit.accounts} />
-                </div>
-              )}
-            </div>
-          </article>
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-3 xl:grid-cols-4">
+        {groupByRole(staff).map(([role, people]) => (
+          <div className="border-t border-line pt-3" key={role}>
+            <dt className="text-xs text-muted">{role}</dt>
+            {people.map((credit) => (
+              <dd className="mt-1.5" key={credit.id}>
+                <span className="text-sm font-semibold">{credit.name}</span>
+                {credit.nameNative && credit.nameNative !== credit.name && (
+                  <span className="mt-0.5 block text-xs text-muted">{credit.nameNative}</span>
+                )}
+                <AccountLinks accounts={credit.accounts} />
+              </dd>
+            ))}
+          </div>
         ))}
-      </div>
+      </dl>
     </section>
+  );
+}
+
+function CharacterCard({ credit }: { credit: CharacterCredit }) {
+  const { characterName, characterNameNative, personName, personNameNative } = credit;
+  const showPersonNative =
+    personNameNative && personNameNative !== personName && personNameNative !== characterNameNative;
+
+  return (
+    <article className="flex items-start gap-4">
+      <CharacterAvatar
+        className="size-20 rounded-2xl"
+        src={credit.portraitUrl}
+        name={characterName}
+        topAlignTall
+      />
+      <div className="min-w-0 flex-1 pt-0.5">
+        <h3 className="text-[15px] leading-6 font-semibold">{characterName}</h3>
+        <p className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted">
+          {characterNameNative && characterNameNative !== characterName && (
+            <span>{characterNameNative}</span>
+          )}
+          {credit.birthdayVerified && credit.birthdayMonth && credit.birthdayDay && (
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <CakeSlice size={12} aria-label="生日" />
+              {credit.birthdayMonth}/{credit.birthdayDay}
+            </span>
+          )}
+        </p>
+        <p className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 text-[13px]">
+          <span className="text-xs text-muted">CV</span>
+          <span className="font-medium">{personName}</span>
+          {showPersonNative && <span className="text-xs text-muted">{personNameNative}</span>}
+        </p>
+        <AccountLinks accounts={credit.accounts} />
+      </div>
+    </article>
   );
 }
 
@@ -60,48 +104,9 @@ export function CastSection({ cast }: { cast: CharacterCredit[] }) {
   return (
     <section id="cast">
       <SectionHeading title="角色 / 声优" />
-      <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-x-6 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
         {cast.map((credit) => (
-          <article className="surface flex items-start gap-3 p-4 text-sm" key={credit.id}>
-            {credit.portraitUrl && (
-              <CoverImage
-                className="size-12 shrink-0 rounded-lg"
-                src={credit.portraitUrl}
-                alt={`${credit.characterName}头像`}
-                objectPosition={characterPortraitObjectPosition(credit.portraitUrl)}
-                topAlignTall
-              />
-            )}
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                <h3 className="text-[15px] font-semibold">{credit.characterName}</h3>
-                {credit.birthdayVerified && credit.birthdayMonth && credit.birthdayDay && (
-                  <span className="inline-flex items-center gap-1 text-xs text-muted">
-                    <CakeSlice size={12} />
-                    {credit.birthdayMonth}/{credit.birthdayDay}
-                  </span>
-                )}
-              </div>
-              {credit.characterNameNative &&
-                credit.characterNameNative !== credit.characterName && (
-                  <p className="mt-0.5 text-xs text-muted">{credit.characterNameNative}</p>
-                )}
-              <p className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 text-[13px]">
-                <span>
-                  <span className="mr-1.5 text-xs text-muted">声优</span>
-                  {credit.personName}
-                </span>
-                {credit.personNameNative && credit.personNameNative !== credit.personName && (
-                  <span className="text-xs text-muted">{credit.personNameNative}</span>
-                )}
-              </p>
-              {credit.accounts.length > 0 && (
-                <div className="mt-1.5">
-                  <AccountLinks accounts={credit.accounts} />
-                </div>
-              )}
-            </div>
-          </article>
+          <CharacterCard key={credit.id} credit={credit} />
         ))}
       </div>
     </section>

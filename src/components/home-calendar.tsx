@@ -1,28 +1,26 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
-import type { CatalogAnime, CatalogResponse } from "@/domain";
-import { useViewerTimeZone } from "@/hooks/use-viewer-timezone";
+import type { CatalogAnime, CatalogResponse, SeasonPreview } from "@/domain";
+import { airingOnDate, isPremiere, nextAiring } from "@/lib/airing";
 import {
   eventOccursToday,
   partitionCalendarEvents,
   prioritizeCalendarEvents,
 } from "@/lib/calendar-events";
 import { verifiedBirthdayPortrait } from "@/lib/character-portraits";
+import { groupEventSessions } from "@/lib/event-groups";
 import { eventPresentation, eventTitle } from "@/lib/event-presentation";
-import { weekdayLabel } from "@/lib/format";
+import { shortDate, weekdayLabel } from "@/lib/format";
 import { bangumiCoverUrl } from "@/lib/media-url";
 import { seasonPalettes, seasonVisualName } from "@/lib/season-presentation";
-import {
-  broadcastInstantOnDate,
-  calendarParts,
-  timeZoneLabel,
-  weekdayInTimeZone,
-} from "@/lib/timezone";
+import { calendarParts, timeZoneLabel, weekdayInTimeZone } from "@/lib/timezone";
 import { cn } from "@/lib/ui";
+import { CharacterAvatar } from "./character-avatar";
 import { CoverImage } from "./cover-image";
 import { EpisodeProgressBadge } from "./episode-progress-badge";
 import { EventTime } from "./event-time";
 
+const BROADCAST_COLUMNS = 2;
 const BROADCAST_PAGE_SIZE = 4;
 const EVENT_PAGE_SIZE = 3;
 const weekdays = [1, 2, 3, 4, 5, 6, 0];
@@ -61,30 +59,102 @@ function calendarRangeLabel(week: WeekDate[]): string {
     : `${first.month}月${first.day}日 — ${last.month}月${last.day}日`;
 }
 
-function entriesForDay(anime: CatalogAnime[], date: WeekDate, timeZone: string) {
-  return anime
-    .flatMap((item) => {
-      const instant = item.primarySlot && broadcastInstantOnDate(item.primarySlot, timeZone, date);
+type Broadcast = { anime: CatalogAnime; instant: Date };
 
-      return instant ? [{ anime: item, instant }] : [];
+function scheduleBroadcasts(
+  works: CatalogAnime[],
+  airing: (work: CatalogAnime) => Date | null,
+): Broadcast[] {
+  return works
+    .flatMap((anime) => {
+      const instant = airing(anime);
+
+      return instant ? [{ anime, instant }] : [];
     })
     .sort(
       (left, right) =>
         left.instant.valueOf() - right.instant.valueOf() ||
-        left.anime.titleZh.localeCompare(right.anime.titleZh),
+        left.anime.id.localeCompare(right.anime.id, "en"),
     );
+}
+
+function BroadcastCard({
+  anime,
+  instant,
+  viewerTimeZone,
+  showDate = false,
+  className,
+}: Broadcast & { viewerTimeZone: string; showDate?: boolean; className?: string }) {
+  const slot = anime.primarySlot;
+  const premiere = isPremiere(anime, instant);
+  const time = (timeZone: string) =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).format(instant);
+
+  return (
+    <Link
+      to="/anime/$slug"
+      params={{ slug: anime.slug }}
+      className={cn(
+        "group grid min-h-[106px] min-w-0 grid-cols-[66px_minmax(0,1fr)] items-center gap-3.5 overflow-hidden rounded-[16px] bg-white/85 p-3 shadow-[0_9px_24px_-18px_rgba(37,35,43,0.5)] backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white lg:h-full lg:min-h-0",
+        className,
+      )}
+    >
+      <CoverImage
+        className="aspect-[3/4] w-[66px] rounded-[7px]"
+        src={bangumiCoverUrl(anime.coverUrl, 200)}
+        alt={`${anime.titleZh} 封面`}
+      />
+      <div className="min-w-0">
+        <strong className="block text-sm tabular-nums">
+          {showDate && (
+            <>
+              {shortDate(instant.toISOString(), viewerTimeZone)}{" "}
+              {weekdayLabel(weekdayInTimeZone(viewerTimeZone, instant))}{" "}
+            </>
+          )}
+          {time(viewerTimeZone)}{" "}
+          <small className="font-medium text-muted">{timeZoneLabel(viewerTimeZone, instant)}</small>
+        </strong>
+        {slot && viewerTimeZone !== slot.timezone && (
+          <small className="mt-0.5 block text-[11px] font-normal whitespace-nowrap text-muted tabular-nums">
+            {premiere
+              ? `${weekdayLabel(weekdayInTimeZone(slot.timezone, instant))} ${time(slot.timezone)}`
+              : `${weekdayLabel(slot.weekday)} ${slot.localTime}`}{" "}
+            {timeZoneLabel(slot.timezone, instant)}
+          </small>
+        )}
+        <h3 className="mt-1 line-clamp-2 text-[13px] leading-[18px] font-semibold group-hover:text-accent">
+          {anime.titleZh}
+        </h3>
+        <div className="mt-1 flex min-w-0 items-center gap-2 text-[11px] text-muted">
+          {premiere ? (
+            <span className="shrink-0 text-xs font-medium text-accent">首播</span>
+          ) : (
+            <EpisodeProgressBadge episode={anime.currentEpisode} />
+          )}
+          <span className="truncate">{slot?.label}</span>
+        </div>
+      </div>
+    </Link>
+  );
 }
 
 export function HomeCalendar({
   catalog,
-  viewerTimeZone: initialTimeZone,
+  nextSeason,
+  viewerTimeZone,
   renderedAt,
 }: {
   catalog: CatalogResponse;
+  nextSeason?: SeasonPreview | null;
   viewerTimeZone: string;
   renderedAt: string;
 }) {
-  const viewerTimeZone = useViewerTimeZone() ?? initialTimeZone;
   const now = new Date(renderedAt);
   const today = weekdayInTimeZone(viewerTimeZone, now);
 
@@ -95,9 +165,11 @@ export function HomeCalendar({
       state.location.pathname === "/" ? state.location : (state.resolvedLocation ?? state.location),
   });
   const navigate = useNavigate();
+  // The first premieres of the next season can fall in the last week of this one.
+  const works = [...catalog.anime, ...(nextSeason?.anime ?? [])];
   const week = currentWeek(now, viewerTimeZone).map((date) => ({
     ...date,
-    entries: entriesForDay(catalog.anime, date, viewerTimeZone),
+    entries: scheduleBroadcasts(works, (work) => airingOnDate(work, viewerTimeZone, date)),
   }));
   const monday = week[0]!;
   const scope = `${catalog.season.id}:${viewerTimeZone}:${monday.year}-${monday.month}-${monday.day}`;
@@ -137,16 +209,24 @@ export function HomeCalendar({
     broadcastPageStart + BROADCAST_PAGE_SIZE,
   );
 
-  const allUpcomingEvents = partitionCalendarEvents(catalog.events, now).upcoming;
-  const orderedUpcomingEvents = prioritizeCalendarEvents(allUpcomingEvents, viewerTimeZone, now);
+  // Quiet days fill the rest of the panel with what airs next.
+  const selectedRows = Math.ceil(selectedEntries.length / BROADCAST_COLUMNS);
+  const upNext = scheduleBroadcasts(works, (work) => nextAiring(work, now))
+    .filter(({ anime }) => !selectedEntries.some((entry) => entry.anime.id === anime.id))
+    .slice(0, Math.max(0, BROADCAST_PAGE_SIZE - selectedRows * BROADCAST_COLUMNS));
+
+  const allUpcomingEvents = groupEventSessions(
+    prioritizeCalendarEvents(
+      partitionCalendarEvents(catalog.events, now).upcoming,
+      viewerTimeZone,
+      now,
+    ),
+  );
   const eventPageCount = Math.max(1, Math.ceil(allUpcomingEvents.length / EVENT_PAGE_SIZE));
   const visibleEventPage = Math.min(eventPage, eventPageCount - 1);
   const eventPageStart = visibleEventPage * EVENT_PAGE_SIZE;
 
-  const upcomingEvents = orderedUpcomingEvents.slice(
-    eventPageStart,
-    eventPageStart + EVENT_PAGE_SIZE,
-  );
+  const upcomingEvents = allUpcomingEvents.slice(eventPageStart, eventPageStart + EVENT_PAGE_SIZE);
 
   const palette = seasonPalettes[seasonVisualName(catalog.season)];
 
@@ -154,7 +234,7 @@ export function HomeCalendar({
     <section className="mt-4 md:mt-8" id="calendar" aria-labelledby="home-calendar-title">
       <header className="flex items-end justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[9px] leading-none font-semibold tracking-[0.18em] text-muted">
+          <p className="text-[11px] leading-none font-semibold tracking-[0.18em] text-muted">
             WEEKLY INDEX · {timeZoneLabel(viewerTimeZone, now)}
           </p>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
@@ -178,7 +258,7 @@ export function HomeCalendar({
       </header>
 
       <div className="mt-6 grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.65fr)_minmax(280px,0.72fr)]">
-        <div className="flex min-w-0 flex-col lg:h-[430px]">
+        <div className="flex min-w-0 flex-col lg:h-[450px]">
           <div className="relative bg-white px-1.5 py-1.5 before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-bottom-7 before:rounded-t-[20px] before:border-x before:border-t before:border-line before:content-[''] sm:px-2.5 sm:before:rounded-t-[28px]">
             <nav
               className="relative z-10 grid grid-cols-7 gap-0.5 sm:gap-1.5"
@@ -205,7 +285,7 @@ export function HomeCalendar({
                     )}
                     style={isSelected ? { backgroundColor: palette.deep } : undefined}
                   >
-                    <span className="text-[10px] font-medium sm:text-xs">
+                    <span className="text-[11px] font-medium sm:text-xs">
                       {weekdayLabel(date.weekday)}
                     </span>
                     <strong className="text-lg leading-none font-semibold tabular-nums sm:text-xl">
@@ -213,7 +293,7 @@ export function HomeCalendar({
                     </strong>
                     <span
                       className={cn(
-                        "min-h-[10px] text-[9px] leading-[10px] tabular-nums",
+                        "min-h-3 text-[11px] leading-3 tabular-nums",
                         isSelected ? "text-white/70" : "text-muted",
                       )}
                     >
@@ -238,19 +318,18 @@ export function HomeCalendar({
           >
             <div className="relative z-10 flex items-baseline justify-between gap-4">
               <h3 className="text-base font-semibold tracking-[-0.02em]">
-                {weekdayLabel(selectedDay)}放送
+                {weekdayLabel(selectedDay)}
+                {selectedEntries.length || !upNext.length ? "放送" : "没有放送，接下来播出"}
               </h3>
-              <div className="flex flex-wrap items-center justify-end gap-2 text-[10px] text-muted tabular-nums">
+              <div className="flex flex-wrap items-center justify-end gap-2 text-[11px] text-muted tabular-nums">
                 <span className="font-semibold tracking-[0.08em]">
                   {selectedDate?.year}.{String(selectedDate?.month ?? "").padStart(2, "0")}.
                   {String(selectedDate?.day ?? "").padStart(2, "0")}
                 </span>
-                <span>
-                  {selectedEntries.length ? `${selectedEntries.length} 部` : "无固定放送"}
-                </span>
+                {selectedEntries.length > 0 && <span>{selectedEntries.length} 部</span>}
                 {selectedEntries.length > BROADCAST_PAGE_SIZE && (
                   <div className="ml-0.5 flex items-center gap-1" aria-label="切换本日放送页">
-                    <span className="mr-0.5 text-[9px]">
+                    <span className="mr-0.5 text-[11px]">
                       {visibleBroadcastPage + 1} / {broadcastPageCount}
                     </span>
                     <button
@@ -285,56 +364,35 @@ export function HomeCalendar({
             <div
               className={cn(
                 "relative z-10 mt-5 grid flex-1 gap-2.5 sm:grid-cols-2",
-                selectedEntries.length ? "content-start" : "grid-rows-[minmax(0,1fr)]",
+                !visibleBroadcasts.length && !upNext.length
+                  ? "grid-rows-[minmax(0,1fr)]"
+                  : selectedEntries.length > 0 && upNext.length > 0
+                    ? "content-start lg:grid-rows-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+                    : "content-start lg:grid-rows-2",
               )}
             >
-              {visibleBroadcasts.map(({ anime, instant }) => (
-                <Link
-                  key={anime.id}
-                  to="/anime/$slug"
-                  params={{ slug: anime.slug }}
-                  className="group grid min-h-[106px] min-w-0 grid-cols-[42px_minmax(0,1fr)] gap-3 overflow-hidden rounded-[16px] bg-white/85 p-3 shadow-[0_9px_24px_-18px_rgba(37,35,43,0.5)] backdrop-blur-sm transition hover:-translate-y-0.5 hover:bg-white lg:h-[120px] lg:min-h-0"
-                >
-                  <CoverImage
-                    className="aspect-[3/4] w-[42px] rounded-[7px]"
-                    src={bangumiCoverUrl(anime.coverUrl, 100)}
-                    alt={`${anime.titleZh} 封面`}
-                  />
-                  <div className="min-w-0">
-                    {anime.primarySlot && (
-                      <span className="block">
-                        <strong className="block text-sm tabular-nums">
-                          {new Intl.DateTimeFormat("en-GB", {
-                            timeZone: viewerTimeZone,
-                            hour: "2-digit",
-                            minute: "2-digit",
-                            hourCycle: "h23",
-                          }).format(instant)}{" "}
-                          <small className="font-medium text-muted">
-                            {timeZoneLabel(viewerTimeZone, instant)}
-                          </small>
-                        </strong>
-                        {viewerTimeZone !== anime.primarySlot.timezone && (
-                          <small className="mt-0.5 block whitespace-nowrap text-[11px] font-normal tabular-nums text-muted">
-                            {weekdayLabel(anime.primarySlot.weekday)} {anime.primarySlot.localTime}{" "}
-                            {timeZoneLabel(anime.primarySlot.timezone, instant)}
-                          </small>
-                        )}
-                      </span>
-                    )}
-                    <h3 className="mt-1 line-clamp-2 text-[13px] leading-[18px] font-semibold group-hover:text-accent">
-                      {anime.titleZh}
-                    </h3>
-                    <div className="mt-1.5 flex min-w-0 items-center gap-2 text-[10px] text-muted">
-                      <EpisodeProgressBadge episode={anime.currentEpisode} />
-                      <span className="truncate">{anime.primarySlot?.label}</span>
-                    </div>
-                  </div>
-                </Link>
+              {visibleBroadcasts.map((broadcast) => (
+                <BroadcastCard
+                  key={broadcast.anime.id}
+                  {...broadcast}
+                  viewerTimeZone={viewerTimeZone}
+                  className={selectedEntries.length === 1 ? "sm:col-span-2" : undefined}
+                />
               ))}
-              {!selectedEntries.length && (
+              {selectedEntries.length > 0 && upNext.length > 0 && (
+                <h4 className="mt-1 text-xs font-semibold text-muted sm:col-span-2">接下来</h4>
+              )}
+              {upNext.map((broadcast) => (
+                <BroadcastCard
+                  key={broadcast.anime.id}
+                  {...broadcast}
+                  viewerTimeZone={viewerTimeZone}
+                  showDate
+                />
+              ))}
+              {!visibleBroadcasts.length && !upNext.length && (
                 <div className="col-span-full grid h-full min-h-32 place-items-center rounded-[20px] bg-white/45 px-5 text-center">
-                  <p className="text-sm text-muted">这一天没有固定放送，换一天看看。</p>
+                  <p className="text-sm text-muted">暂时没有已确认的放送。</p>
                 </div>
               )}
             </div>
@@ -343,7 +401,7 @@ export function HomeCalendar({
 
         <aside
           data-home-calendar-panel="events"
-          className="flex min-h-full flex-col overflow-hidden rounded-[28px] p-5 md:p-6 lg:h-[430px]"
+          className="flex min-h-full flex-col overflow-hidden rounded-[28px] p-5 md:p-6 lg:h-[450px]"
           style={{ background: `linear-gradient(155deg, #faf9fb 20%, ${palette.base}24 100%)` }}
           aria-labelledby="upcoming-events-title"
         >
@@ -352,10 +410,10 @@ export function HomeCalendar({
               近日事件
             </h3>
             <div className="flex items-center gap-2.5">
-              <span className="text-[9px] font-bold tracking-[0.2em] text-muted">EVENTS</span>
+              <span className="text-[11px] font-bold tracking-[0.2em] text-muted">EVENTS</span>
               {allUpcomingEvents.length > EVENT_PAGE_SIZE && (
                 <div className="flex items-center gap-1" aria-label="切换近期事件页">
-                  <span className="mr-0.5 text-[9px] text-muted tabular-nums">
+                  <span className="mr-0.5 text-[11px] text-muted tabular-nums">
                     {visibleEventPage + 1} / {eventPageCount}
                   </span>
                   <button
@@ -395,10 +453,12 @@ export function HomeCalendar({
             )}
             aria-live="polite"
           >
-            {upcomingEvents.map((event) => {
+            {upcomingEvents.map(({ event, sessions }) => {
               const presentation = eventPresentation(event.eventType);
               const portrait = verifiedBirthdayPortrait(event);
-              const isToday = eventOccursToday(event, viewerTimeZone, now);
+              const isToday = sessions.some((session) =>
+                eventOccursToday(session, viewerTimeZone, now),
+              );
               const isBirthday = event.eventType === "birthday";
 
               return (
@@ -424,14 +484,14 @@ export function HomeCalendar({
                       <EventTime event={event} viewerTimeZone={viewerTimeZone} />
                       {isToday && (
                         <span
-                          className="text-[10px] font-semibold tracking-[0.08em]"
+                          className="text-[11px] font-semibold tracking-[0.08em]"
                           style={{ color: palette.deep }}
                         >
                           今天
                         </span>
                       )}
                       <span
-                        className="rounded-full px-2 py-0.5 text-[10px] font-semibold"
+                        className="rounded-full px-2 py-0.5 text-[11px] font-semibold"
                         style={{
                           backgroundColor: `${isBirthday ? palette.warm : palette.base}32`,
                           color: palette.deep,
@@ -439,9 +499,12 @@ export function HomeCalendar({
                       >
                         {presentation.label}
                       </span>
+                      {sessions.length > 1 && (
+                        <span className="text-[11px] text-muted">共 {sessions.length} 场</span>
+                      )}
                     </div>
                     <div className="flex min-h-0 flex-1 flex-col justify-center pt-1">
-                      <h4 className="truncate text-[13px] leading-[19px] font-semibold">
+                      <h4 className="line-clamp-2 text-[13px] leading-[18px] font-semibold">
                         {event.animeSlug ? (
                           <Link
                             to="/anime/$slug"
@@ -454,18 +517,18 @@ export function HomeCalendar({
                           eventTitle(event)
                         )}
                       </h4>
-                      {(event.animeTitle || event.characterName) && (
-                        <p className="mt-1 truncate text-[11px] leading-4 text-muted">
-                          {event.animeTitle ?? event.characterName}
+                      {event.animeTitle && !event.title.includes(event.animeTitle) && (
+                        <p className="mt-0.5 truncate text-[11px] leading-4 text-muted">
+                          {event.animeTitle}
                         </p>
                       )}
                     </div>
                   </div>
                   {portrait && (
-                    <CoverImage
+                    <CharacterAvatar
                       className="mt-1 size-10 rounded-full ring-2 ring-white"
                       src={portrait.imageUrl}
-                      alt={`${event.characterName ?? "角色"}头像`}
+                      name={event.characterName ?? "角色"}
                     />
                   )}
                   {event.sourceUrl && (

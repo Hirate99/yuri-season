@@ -18,7 +18,7 @@ export function VoteHero({
       <div className="absolute inset-y-0 right-0 -z-10 w-3/5 bg-[radial-gradient(#b49bdb80_1px,transparent_1.5px)] bg-size-[13px_13px] mask-l-from-45%" />
       <PosterFan posters={posters} />
       <div className="relative w-fit md:max-w-[56%]">
-        <p className="flex items-center gap-2 text-[10px] font-extrabold tracking-[.16em] text-vote sm:text-xs">
+        <p className="flex items-center gap-2 text-[11px] font-extrabold tracking-[.16em] text-vote sm:text-xs">
           <Star size={15} fill="currentColor" /> YURISEASON ANIME AWARDS
         </p>
         <h1 className="mt-2 text-[clamp(1.65rem,7.4vw,3.5rem)] leading-tight font-black tracking-tight whitespace-nowrap text-[#28223e] md:text-[4.35vw] xl:text-[56px]">

@@ -110,7 +110,7 @@ export function WorkFields() {
       <AdminField label="核实状态">
         <select className={adminInput} {...register("yuriStatus")}>
           <option value="confirmed">已核实</option>
-          <option value="pending">观察中</option>
+          <option value="pending">待确认</option>
         </select>
       </AdminField>
       <AdminField label="播出状态">

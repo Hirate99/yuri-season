@@ -42,7 +42,7 @@ export function MarkdownEditor({
             aria-label="Markdown 预览"
             className={`min-w-0 border-t border-neutral-200 px-4 py-3 md:border-t-0 md:border-l ${showingPreview ? "" : "hidden md:block"}`}
           >
-            <span className="mb-3 inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium text-muted">
+            <span className="mb-3 inline-block rounded bg-neutral-100 px-1.5 py-0.5 text-[11px] font-medium text-muted">
               预览
             </span>
             <PostBody>{rendered}</PostBody>

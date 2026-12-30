@@ -2,7 +2,7 @@ import { describe, expect, setSystemTime, test } from "bun:test";
 import type { CalendarEvent } from "@/domain";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { CalendarEventCard } from "@/features/calendar/calendar-event-card";
+import { EventRow } from "@/features/calendar/event-row";
 import { CalendarPage } from "@/pages/calendar-page";
 import { ViewerTimeZoneContext } from "@/hooks/use-viewer-timezone";
 import {
@@ -138,9 +138,7 @@ describe("calendar event dates", () => {
       { ...active, endsAt: null },
       { ...active, eventType: "birthday" as const },
     ]) {
-      const html = renderToStaticMarkup(
-        createElement(CalendarEventCard, { event: candidate, now }),
-      );
+      const html = renderToStaticMarkup(createElement(EventRow, { event: candidate, now }));
       expect(html.includes("进行中")).toBe(candidate === active);
       expect(html.includes("bg-[#eaf4dc]")).toBe(candidate === active);
     }
@@ -176,14 +174,12 @@ describe("calendar event dates", () => {
           createElement(CalendarPage, { data }),
         ),
       );
-      const panel = html.slice(
-        html.indexOf('aria-labelledby="today-events-title"'),
-        html.indexOf("之后的事件"),
-      );
+      const panelStart = html.indexOf('aria-labelledby="today-events-title"');
+      const panel = html.slice(panelStart, html.indexOf("</section>", panelStart));
       for (const title of ["ABEMA", "碧蓝航线舞台", "今天已结束", "JST今晚的活动"])
         expect(panel.split(title)).toHaveLength(2);
       expect(panel).toContain("祝 小蓝 生日快乐！");
-      expect(panel).toContain("9月6日 · JST");
+      expect(panel).toContain("9月 · 周日");
       expect(panel).toContain("21:50");
       expect(panel).not.toContain("明天的活动");
       expect(panel).not.toContain("JST昨天的活动");

@@ -66,7 +66,7 @@ export function ThreadBadges({
   thread: { pinned: boolean; locked: boolean; spoiler: boolean; episode: number | null };
 }) {
   return (
-    <span className="inline-flex flex-wrap gap-1.5 text-[10px] font-semibold leading-5">
+    <span className="inline-flex flex-wrap gap-1.5 text-[11px] font-semibold leading-5">
       {thread.pinned && (
         <span className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 text-accent">
           <Pin size={10} />

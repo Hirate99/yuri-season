@@ -137,6 +137,8 @@ export const loadAnimeOptions = createIsomorphicFn()
   })
   .client(() => routeData(apiClient.api.catalog.options.$get()));
 
+export const loadWorkOptions = () => routeData(apiClient.api.catalog.works.$get());
+
 export const loadAnimeData = createIsomorphicFn()
   .server(async (input: PublicLoadContext & { slug: string }): Promise<AnimePageResponse> => {
     const remote = productionApi(input);

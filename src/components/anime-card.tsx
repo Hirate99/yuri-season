@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { CatalogAnime } from "@/domain";
-import { weekdayLabel, yuriDisplayLabel } from "@/lib/format";
+import { shortDate, weekdayLabel, yuriDisplayLabel } from "@/lib/format";
+import { bangumiCoverUrl } from "@/lib/media-url";
 import { CoverImage } from "./cover-image";
 import { BroadcastTime } from "./broadcast-time";
 import { EpisodeProgressBadge } from "./episode-progress-badge";
@@ -24,7 +25,7 @@ export function AnimeCard({
         <span className="relative block overflow-hidden rounded-[8px] bg-[#eceef1] ring-1 ring-black/[0.06]">
           <CoverImage
             className="aspect-[3/4] w-full transition duration-300 group-hover:scale-[1.015]"
-            src={anime.coverUrl}
+            src={bangumiCoverUrl(anime.coverUrl, 400)}
             alt={`${anime.titleZh} 封面`}
           />
         </span>
@@ -35,12 +36,19 @@ export function AnimeCard({
             {anime.titleZh}
           </Link>
         </h3>
-        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs text-muted">
-          <span className="rounded bg-accent-soft/60 px-1.5 py-0.5 font-medium text-accent">
+        <div className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-xs text-muted">
+          <span className="rounded bg-accent-soft/60 px-1 py-0.5 font-medium text-accent">
             {yuriDisplayLabel(anime.yuriKind, anime.yuriStatus)}
           </span>
           <span className="[&>span]:font-normal [&>span]:text-muted">
-            <EpisodeProgressBadge episode={anime.currentEpisode} />
+            {anime.status === "upcoming" ? (
+              <span>{shortDate(anime.premiereAt, viewerTimeZone)}首播</span>
+            ) : (
+              <EpisodeProgressBadge
+                episode={anime.currentEpisode}
+                finished={anime.status === "finished"}
+              />
+            )}
           </span>
         </div>
         {anime.primarySlot && (

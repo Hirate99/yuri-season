@@ -110,6 +110,7 @@ describe("current-season catalog", () => {
       "primarySlot",
       "slug",
       "status",
+      "synopsis",
       "titleJa",
       "titleZh",
       "yuriKind",

@@ -1,6 +1,12 @@
 import type { CatalogAnime } from "@/domain";
 import { broadcastInstantOnViewerDate, nextBroadcastInstant } from "@/lib/timezone";
 
+export function orderByPremiere<T extends CatalogAnime>(anime: T[]): T[] {
+  return [...anime].sort(
+    (left, right) => Date.parse(left.premiereAt) - Date.parse(right.premiereAt),
+  );
+}
+
 export function orderByNextBroadcast<T extends CatalogAnime>(anime: T[], now: Date): T[] {
   return anime
     .map((item) => ({

@@ -14,6 +14,7 @@ const featured: CatalogAnime = {
   slug: "featured",
   titleZh: "主推作品",
   titleJa: "メイン作品",
+  synopsis: "",
   yuriKind: "canon",
   yuriStatus: "confirmed",
   status: "airing",

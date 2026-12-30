@@ -23,6 +23,7 @@ const catalog: CatalogResponse = {
       slug: "today",
       titleZh: "今天的作品",
       titleJa: "今日",
+      synopsis: "",
       coverUrl: null,
       yuriKind: "canon",
       yuriStatus: "confirmed",

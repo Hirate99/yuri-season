@@ -47,11 +47,9 @@ For scheduled task `x` only, the user explicitly authorizes opening Chrome throu
 
 After that single launch attempt, allow at most two connection-check rounds. In each round wait about two seconds, refresh `cua.getState()`, and retry the same documented lightweight Chrome call, such as `cua.listTabs({browser:"chrome"})`. Stop retrying as soon as it succeeds and resume ordinary sequential coverage after the existing state refresh. Do not repeatedly open windows. If the official script/tool is unavailable or launch is rejected, preserve the exact limitation, do not claim a launch occurred, and do not switch commands or interfaces to bypass a refusal. This authorization does not include installing/enabling extensions, logging in, changing browser/system permissions, security, sound or autoplay settings, evading throttling, taking over another research session, or switching browsers/accounts.
 
-If connection recovery still fails, retain the actual affected work as incomplete, continue independent authorized work, and deliver a complete user-visible Chinese failure report before archiving. Include launch/retry counts, actual calls/commands and times, returned errors, completed and uncompleted coverage, production changes and public verification, recovery conditions and next actions. A local report/handoff file or a promise to report is not delivery; never silently exit or claim complete.
+If connection recovery still fails, retain the actual affected work as incomplete and continue independent authorized work. Preserve launch/retry counts, actual calls/commands and times, returned errors, and recovery conditions for the closing report under [scheduled-run archiving](#scheduled-run-archiving).
 
 Create one dedicated research tab yourself with the currently documented Chrome tab-creation API, such as `browser.tabs.new()` or `cua.createBrowserTab`. A missing old research tab is not a prerequisite blocker or proof of lost login. Do not take over unrelated user tabs. Only X source inspection requires verifying the signed-in identity and reading the original timeline in that task tab; public official sites and public readbacks do not depend on X login or an existing X tab.
-
-The user has withdrawn this task's muting requirement. Continue website/source/X timeline checks even when autoplay is enabled or no reliable per-tab mute API is available. Do not require pre-navigation muting, mute-capability probes or fallback handling, disabling autoplay, or proof that a page will remain silent. Conflicting mute/autoplay blockers in old handoffs or reports no longer apply. Do not change browser or system volume, mute or autoplay settings; preserve all other tool restrictions and permission boundaries.
 
 Distinguish unavailable capabilities, unattempted operations and actual failed calls in evidence. Without an attempted call and its returned error, do not claim tab creation, login or navigation failed. Continue unaffected work; uninspected pages remain pending, never a no-change result. After genuine recovery, refresh context, committed receipts/cursors, ownership and current dedupe/public state before resuming coverage.
 
@@ -89,11 +87,8 @@ Existing `update-plan.json` evidence is preserved. If context reports `legacyAwa
 
 ## Operation failures and resumption
 
-- Apply the [sandbox write gate](../SKILL.md#sandbox-write-gate) before recovery commands. In a sandbox, suspend all editorial writes and credential-refreshing commands; deliver unsaved evidence and handoff text in chat. This takes precedence over the file-saving and publication steps below; do not run a write to test whether restrictions apply.
 - Retain original URLs, source IDs, inspection timestamps, real resume cursors and unsynchronized evidence. Continue reading and publishing independently of memory synchronization.
-- For an approval rejection, preserve the exact rejected operation and stated reason. Compare the original post ID, text, media, proposed resource relationships, and submitted payload with the evidence. Correct local factual or payload defects first. Retry through the normal reviewed path only when allowed and supported by corrected evidence or changed authorization; never disguise the same rejected operation or switch write channels to bypass review. Do not call a rejection a reviewer mistake without inspecting its actual reason and your own input.
-- Existing editorial authorization remains valid. Ask for user input only when a concrete unresolved authorization or material decision actually requires it, stating what remains missing. A rejected import does not automatically block other sources, preparation, or unrelated authorized writes; determine its actual scope and continue unaffected work.
-- Goal-tool blocked thresholds are necessary conditions, not a reason to manufacture repeated audit turns. Mark blocked only under the tool's rules and when no mandatory work can meaningfully advance. A checkpoint, unchanged counter, or missing browser handle alone does not establish that condition.
+- Record the reason for a rejected import. Correct factual or payload errors and retry through the importer when permitted. Continue independent updates.
 
 ## Handoff and completion
 
@@ -111,10 +106,10 @@ Report the selected season and explicit exceptions; in-scope source counts/chang
 
 ## Scheduled-run archiving
 
-The user authorizes archiving every scheduled 百合季 routine run chat when the run ends, including incomplete, partial, blocked, failed verification, and pending user action. This is chat organization, independent of source access, publication success, and goal status. Old handoffs or reports saying these runs must remain unarchived are superseded. Do not require Chrome, public readback, completion, or the goal's repeated-blocker threshold before attempting archive; goal status still follows the goal tool's own rules.
+Archive every scheduled routine chat after the run ends, including incomplete runs.
 
 1. Save the current handoff and run report with actual progress, unresolved items, exact blockers, recovery conditions, and next actions. If persistence fails, retain the unsaved information and returned error in the closing chat report; the failure does not remove the archive requirement.
-2. Preserve the true goal state. Never mark an unfinished goal complete to enable archiving. Notify the user of actionable failures or required input in the report even though the chat will be archived.
+2. Record the actual goal status and any remaining work.
 3. For task `x`, deliver the complete user-visible Chinese closing report in the current chat before invoking archive. On failed Chrome recovery or other incomplete work, include the actual attempts, returned errors, completed/uncompleted coverage, production changes, public verification, and recovery/next steps. Saving a local report or announcing that it is ready is not delivery. Archiving can immediately terminate the turn, so do not defer the failure report until after archive; describe archiving as pending/unverified until a successful result is actually received.
 4. Call the Codex app `set_thread_archived` tool with `archived: true`, omitting `threadId` to target only the calling run chat. For task `x`, this is the final tool action after delivering the closing report. Discover the tool if deferred. Require a successful tool result before claiming the chat is archived; a written promise or a report line is not the archive action.
 5. If the tool is unavailable or returns an error, report the exact limitation and that archiving remains unverified/failed. Do not substitute raw archive directives or shell edits. Do not archive other chats, disable/delete the automation, or delete editorial evidence.

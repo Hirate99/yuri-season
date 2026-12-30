@@ -28,6 +28,7 @@ export async function readSitemapPaths(db: D1Database): Promise<string[]> {
     "/seasons",
     "/calendar",
     "/feed",
+    "/vote/2026",
     ...seasons.map(({ slug }) => `/season/${encodeURIComponent(slug)}`),
     ...anime.map(({ slug }) => `/anime/${encodeURIComponent(slug)}`),
     ...publications.map(({ id }) => `/updates/${encodeURIComponent(id)}`),

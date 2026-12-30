@@ -9,7 +9,8 @@ import type { z } from "zod";
 import { useState } from "react";
 import { threadInput } from "@/domain/community";
 import { authClient } from "@/features/community/auth-client";
-import { Button, Choice, Pagination, UserAvatar } from "@/features/community/controls";
+import { Choice } from "@/components/choice";
+import { Button, Pagination, UserAvatar } from "@/features/community/controls";
 import {
   CommunityFrame,
   field,
